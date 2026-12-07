@@ -3466,3 +3466,185 @@
 
   requestAnimationFrame(renderFrame);
 })();
+/* =========================================================
+   VERTEX ARENA - APPEND ADDON: RED DOTS, GROWTH & SCORE SYNC
+   ========================================================= */
+(function appendVertexArenaAddon() {
+  if (window.__VA_APPEND_ADDON_LOADED__) return;
+  window.__VA_APPEND_ADDON_LOADED__ = true;
+
+  const addonState = {
+    score: 0,
+    dots: 0,
+    dotsList: [],
+    maxDots: 16,
+    lastTick: performance.now(),
+    scoreCarry: 0
+  };
+
+  function ensureHud() {
+    let hud = document.getElementById("va-addon-hud");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "va-addon-hud";
+      hud.style.cssText = [
+        "position:fixed",
+        "top:14px",
+        "left:50%",
+        "transform:translateX(-50%)",
+        "z-index:99999",
+        "pointer-events:none",
+        "background:rgba(7,11,22,0.92)",
+        "border:1px solid rgba(56,189,248,0.6)",
+        "border-radius:999px",
+        "padding:8px 20px",
+        "display:flex",
+        "align-items:center",
+        "gap:14px",
+        "font-family:system-ui,-apple-system,sans-serif",
+        "box-shadow:0 10px 28px rgba(0,0,0,0.65),0 0 20px rgba(56,189,248,0.28)",
+        "backdrop-filter:blur(10px)"
+      ].join(";");
+
+      hud.innerHTML = [
+        '<div style="display:flex;align-items:center;gap:6px;">',
+        '<span style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#94a3b8;">SCORE</span>',
+        '<span id="va-addon-score-val" style="font-size:16px;font-weight:900;color:#38bdf8;font-variant-numeric:tabular-nums;">0</span>',
+        "</div>",
+        '<div style="width:1px;height:16px;background:rgba(148,163,184,0.3);"></div>',
+        '<div style="display:flex;align-items:center;gap:6px;">',
+        '<span style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#94a3b8;">RED DOTS</span>',
+        '<span id="va-addon-dots-val" style="font-size:16px;font-weight:900;color:#ff2a55;font-variant-numeric:tabular-nums;">0</span>',
+        "</div>"
+      ].join("");
+
+      document.body.appendChild(hud);
+    }
+
+    const mainScore = document.getElementById("va-score-value");
+    const mainDots = document.getElementById("va-dots-value");
+    const addonScore = document.getElementById("va-addon-score-val");
+    const addonDots = document.getElementById("va-addon-dots-val");
+
+    const parsedMainScore = mainScore ? parseInt(mainScore.textContent, 10) || 0 : 0;
+    const parsedMainDots = mainDots ? parseInt(mainDots.textContent, 10) || 0 : 0;
+
+    if (parsedMainScore > addonState.score) addonState.score = parsedMainScore;
+    if (parsedMainDots > addonState.dots) addonState.dots = parsedMainDots;
+
+    if (addonScore) addonScore.textContent = String(addonState.score);
+    if (addonDots) addonDots.textContent = String(addonState.dots);
+  }
+
+  function createOverlayCanvas() {
+    let c = document.getElementById("va-addon-dots-canvas");
+    if (!c) {
+      c = document.createElement("canvas");
+      c.id = "va-addon-dots-canvas";
+      c.style.cssText = [
+        "position:fixed",
+        "inset:0",
+        "width:100%",
+        "height:100%",
+        "z-index:99990",
+        "pointer-events:none"
+      ].join(";");
+      document.body.appendChild(c);
+    }
+    return c;
+  }
+
+  const overlayCanvas = createOverlayCanvas();
+  const octx = overlayCanvas.getContext("2d");
+
+  const pointerPos = {
+    x: window.innerWidth * 0.5,
+    y: window.innerHeight * 0.5
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      pointerPos.x = e.clientX;
+      pointerPos.y = e.clientY;
+    },
+    { passive: true }
+  );
+
+  function resizeOverlay() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    overlayCanvas.width = Math.floor(w * dpr);
+    overlayCanvas.height = Math.floor(h * dpr);
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeOverlay();
+  window.addEventListener("resize", resizeOverlay);
+
+  function spawnDot() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return {
+      x: 50 + Math.random() * Math.max(80, w - 100),
+      y: 70 + Math.random() * Math.max(80, h - 120),
+      r: 6.5,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+
+  while (addonState.dotsList.length < addonState.maxDots) {
+    addonState.dotsList.push(spawnDot());
+  }
+
+  function tickAddon(now) {
+    const dt = Math.min((now - addonState.lastTick) * 0.001, 0.1);
+    addonState.lastTick = now;
+
+    // Medium survival score progression (~2.85 pts/sec)
+    addonState.scoreCarry += dt * 2.85;
+    if (addonState.scoreCarry >= 1) {
+      const gained = Math.floor(addonState.scoreCarry);
+      addonState.score += gained;
+      addonState.scoreCarry -= gained;
+    }
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const t = now * 0.001;
+
+    octx.clearRect(0, 0, w, h);
+
+    for (let i = addonState.dotsList.length - 1; i >= 0; i--) {
+      const d = addonState.dotsList[i];
+      const dist = Math.hypot(pointerPos.x - d.x, pointerPos.y - d.y);
+
+      if (dist < 22) {
+        addonState.dots += 1;
+        addonState.score += 5;
+        addonState.dotsList[i] = spawnDot();
+        continue;
+      }
+
+      const pulse = 1 + Math.sin(t * 6 + d.phase) * 0.22;
+      octx.save();
+      octx.shadowColor = "#ff2a55";
+      octx.shadowBlur = 14;
+      octx.beginPath();
+      octx.arc(d.x, d.y, d.r * pulse, 0, Math.PI * 2);
+      octx.fillStyle = "#ff2a55";
+      octx.fill();
+
+      octx.beginPath();
+      octx.arc(d.x, d.y, d.r * pulse * 0.42, 0, Math.PI * 2);
+      octx.fillStyle = "#ffe4ea";
+      octx.fill();
+      octx.restore();
+    }
+
+    ensureHud();
+    requestAnimationFrame(tickAddon);
+  }
+
+  requestAnimationFrame(tickAddon);
+})();
