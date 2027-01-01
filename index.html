@@ -3,280 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Desk — Focus Modes, Soundscapes &amp; Clocks</title>
+  <title>Quiet Desk — Liquid Glass Focus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f5f2;
-      --paper: #ffffff;
-      --ink: #141414;
-      --muted: #66645e;
-      --line: rgba(20, 20, 20, 0.12);
-      --accent: #1f4d3a;
-      --radius: 14px;
+      --glass-bg: rgba(255, 255, 255, 0.14);
+      --glass-bg-strong: rgba(20, 24, 28, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.34);
+      --glass-highlight: rgba(255, 255, 255, 0.55);
+      --ink: #ffffff;
+      --muted: rgba(255, 255, 255, 0.78);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html, body { height: 100%; overflow: hidden; }
     body {
       font-family: "Inter", system-ui, sans-serif;
-      background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      position: relative;
+      background: #0d1318;
       -webkit-font-smoothing: antialiased;
     }
 
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; border: 0; background: transparent; }
 
-    /* Normal, calm header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(246, 245, 242, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+    /* Full-bleed Wallpaper + Liquid Specular Sheen */
+    .wallpaper {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.04);
+      transition: background-image 0.6s ease, filter 0.5s ease;
+      z-index: 0;
     }
-    .nav {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 14px 22px;
+    .wallpaper::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 20%, rgba(255,255,255,0.18), transparent 45%),
+        radial-gradient(circle at 80% 78%, rgba(0,0,0,0.42), transparent 55%),
+        linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.34));
+      pointer-events: none;
+    }
+
+    /* Liquid Glass Utility */
+    .liquid {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(185%) contrast(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(185%) contrast(1.06);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 0 rgba(255,255,255,0.12),
+        var(--shadow);
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      pointer-events: none;
     }
-    .brand {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-    .nav-links {
-      display: flex;
-      gap: 20px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .nav-links a { text-decoration: none; }
-    .nav-links a:hover { color: var(--ink); }
-    .live-pill {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      padding: 6px 12px;
+    .topbar > * { pointer-events: auto; }
+
+    .pill-btn {
+      padding: 9px 16px;
       border-radius: 999px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-    }
-
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 36px 22px 84px;
-      display: grid;
-      gap: 44px;
-    }
-
-    section.card-block {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 28px;
-    }
-
-    .sec-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .sec-head h2 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 32px;
-      font-weight: 600;
-      line-height: 1.1;
-    }
-    .sec-head p { font-size: 13px; color: var(--muted); }
-
-    /* Focus Modes */
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-    }
-    .mode-btn {
-      text-align: left;
-      padding: 14px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      transition: all 0.18s ease;
-    }
-    .mode-btn strong { display: block; font-size: 14px; }
-    .mode-btn span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .mode-btn.is-active {
-      background: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
-    }
-    .mode-btn.is-active span { color: rgba(255, 255, 255, 0.72); }
-
-    /* Timer */
-    .timer-layout {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 28px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: inline-flex;
       align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
-    .timer-display {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 32px;
+    .pill-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.22); }
+
+    /* Center Stage (Only 1 Clock OR 1 Timer at a time) */
+    .stage {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
       text-align: center;
     }
-    .timer-mode-label {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .timer-digits {
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(54px, 9vw, 86px);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-    .progress-track {
-      height: 5px;
-      background: rgba(20, 20, 20, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 22px auto 0;
-      max-width: 420px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--accent);
-      transition: width 0.4s linear;
-    }
-    .timer-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .preset-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .preset-btn.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .timer-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .btn-primary {
-      padding: 11px 22px;
-      border-radius: 9px;
-      background: var(--ink);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .btn-ghost {
-      padding: 11px 18px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--paper);
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .task-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 14px;
+
+    .center-card {
+      padding: 34px 44px;
+      border-radius: 34px;
+      min-width: min(560px, 92vw);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 2-Minute Nature Songs */
-    .sound-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 12px;
+    .greeting {
+      margin-top: 12px;
+      font-size: clamp(19px, 2.5vw, 28px);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-shadow: 0 2px 18px rgba(0,0,0,0.35);
     }
-    .sound-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .sound-card.is-playing {
-      background: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 6px 20px rgba(31, 77, 58, 0.08);
-    }
-    .sound-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .sound-title { font-size: 15px; font-weight: 600; }
-    .sound-meta { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); }
-    .sound-toggle {
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
+
+    .sub-status {
+      margin-top: 6px;
       font-size: 12px;
-      font-weight: 500;
-    }
-    .sound-card.is-playing .sound-toggle { background: var(--accent); }
-    .sound-vol { width: 100%; accent-color: var(--accent); }
-
-    /* 12 Premium Real-Time Clocks */
-    .clock-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-      gap: 16px;
-    }
-    .clock-card {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .clock-name {
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
       color: var(--muted);
-      align-self: flex-start;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
-    .dial {
-      width: 132px;
-      height: 132px;
+
+    /* Clock Style Variations on Center Stage */
+    .time-main {
+      font-family: "Inter", sans-serif;
+      font-size: clamp(58px, 11vw, 112px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-shadow: 0 6px 28px rgba(0,0,0,0.35);
+    }
+    .style-mono .time-main { font-family: "JetBrains Mono", monospace; letter-spacing: -0.05em; }
+    .style-editorial .time-main { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: clamp(68px, 13vw, 132px); }
+    .style-grotesk .time-main { font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+    .style-pill .center-card { border-radius: 999px; padding: 28px 56px; }
+    .style-neon .time-main { color: #b9f6ca; text-shadow: 0 0 28px rgba(185,246,202,0.55); }
+    .style-amber .time-main { color: #ffe082; text-shadow: 0 0 26px rgba(255,224,130,0.45); }
+    .style-thin .time-main { font-weight: 200; letter-spacing: 0.02em; }
+    .style-compact .time-main { font-size: clamp(46px, 8vw, 84px); border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 10px; }
+
+    /* Analog Clock Face */
+    .analog-wrap {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
       border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.08);
       position: relative;
-      display: grid;
-      place-items: center;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.25);
     }
     .hand {
       position: absolute;
@@ -284,439 +164,509 @@
       left: 50%;
       transform-origin: 50% 100%;
       border-radius: 999px;
+      background: #fff;
     }
-    .hand.hour { width: 4px; height: 32px; margin-left: -2px; }
-    .hand.min { width: 2.5px; height: 46px; margin-left: -1.25px; }
-    .hand.sec { width: 1.5px; height: 54px; margin-left: -0.75px; background: #b91c1c; }
-    .center-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      position: relative; z-index: 3;
+    .hand.h { width: 5px; height: 54px; margin-left: -2.5px; }
+    .hand.m { width: 3.5px; height: 76px; margin-left: -1.75px; }
+    .hand.s { width: 2px; height: 88px; margin-left: -1px; background: #ff6b6b; }
+    .center-pin {
+      width: 10px; height: 10px; border-radius: 50%; background: #fff;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     }
 
-    /* Clock style variations */
-    .c-swiss .dial { background: #fff; border: 2px solid #141414; }
-    .c-swiss .hand.hour, .c-swiss .hand.min, .c-swiss .center-dot { background: #141414; }
+    /* Timer inline controls when Timer is selected in center */
+    .timer-actions {
+      margin-top: 18px;
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-    .c-brass .dial { background: #1c1915; border: 3px solid #b58d3d; }
-    .c-brass .hand.hour, .c-brass .hand.min, .c-brass .center-dot { background: #e8cb88; }
+    /* Bottom-Left Liquid Dock (Like screenshot: Pomodoro + White noise) */
+    .bottom-dock {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
 
-    .c-roman .dial { background: #faf7f0; border: 2px solid #3a3228; box-shadow: inset 0 0 0 5px #efe9dc; }
-    .c-roman .hand.hour, .c-roman .hand.min, .c-roman .center-dot { background: #3a3228; }
+    /* Liquid Glass Side Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
-    .c-braun .dial { background: #f2f2ef; border: 1.5px solid #2b2b2b; border-radius: 18px; }
-    .c-braun .hand.hour, .c-braun .hand.min, .c-braun .center-dot { background: #2b2b2b; }
+    .side-drawer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(370px, calc(100vw - 28px));
+      z-index: 60;
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .side-drawer.is-open { transform: translateX(0); }
 
-    .c-flip .dial { width: 100%; height: 92px; border-radius: 12px; background: #161616; color: #f6f5f2; font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 600; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
 
-    .c-bauhaus .dial { background: #fff; border: 4px solid #141414; box-shadow: inset 0 0 0 6px #d97706; }
-    .c-bauhaus .hand.hour, .c-bauhaus .hand.min, .c-bauhaus .center-dot { background: #141414; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(0,0,0,0.22);
+      padding: 4px;
+      border-radius: 14px;
+    }
+    .tab-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .tab-btn.is-active { background: rgba(255,255,255,0.24); color: #fff; }
 
-    .c-oled .dial { width: 100%; height: 92px; border-radius: 12px; background: #0c0f0e; color: #86efac; border: 1px solid #1f4d3a; font-family: "JetBrains Mono", monospace; font-size: 24px; }
+    .option-list { display: grid; gap: 8px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .opt-btn.is-active {
+      background: rgba(255,255,255,0.28);
+      border-color: rgba(255,255,255,0.65);
+      font-weight: 600;
+    }
 
-    .c-ink .dial { background: radial-gradient(circle, #ffffff 58%, #e5e2db 100%); border: 1.5px solid #141414; }
-    .c-ink .hand.hour, .c-ink .hand.min, .c-ink .center-dot { background: #141414; }
-
-    .c-gmt .dial { background: #12202b; border: 2px solid #93c5fd; }
-    .c-gmt .hand.hour, .c-gmt .hand.min, .c-gmt .center-dot { background: #e0f2fe; }
-
-    .c-solar .dial { background: linear-gradient(160deg, #fffbeb, #fde68a); border: 2px solid #b45309; }
-    .c-solar .hand.hour, .c-solar .hand.min, .c-solar .center-dot { background: #78350f; }
-
-    .c-kyoto .dial { background: #e7e5df; border: 2px solid #1f4d3a; }
-    .c-kyoto .hand.hour, .c-kyoto .hand.min, .c-kyoto .center-dot { background: #1f4d3a; }
-
-    .c-mondrian .dial { width: 100%; height: 92px; border-radius: 12px; background: #fff; border: 2px solid #141414; border-left: 14px solid #b91c1c; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; }
-
-    .clock-digital { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); }
-
-    @media (max-width: 820px) {
-      .timer-layout { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+    .field-row { display: flex; gap: 8px; align-items: center; }
+    .glass-input, .glass-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 13px;
+    }
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="nav">
-      <div class="brand">Quiet Desk</div>
-      <nav class="nav-links">
-        <a href="#modes">Modes</a>
-        <a href="#timer">Timer</a>
-        <a href="#sounds">2-Min Nature</a>
-        <a href="#clocks">Clocks</a>
-      </nav>
-      <div class="live-pill" id="headerClock">--:--:--</div>
-    </div>
-  </header>
+  <div class="wallpaper" id="wallpaper"></div>
 
-  <main>
-    <!-- 1. Focus Modes -->
-    <section class="card-block" id="modes">
-      <div class="sec-head">
-        <div>
-          <h2>Focus Modes</h2>
-          <p>Pick a mode to set the timer length and pair a 2-minute natural soundscape.</p>
-        </div>
-      </div>
-      <div class="mode-grid" id="modeGrid"></div>
-    </section>
+  <!-- Top Controls -->
+  <div class="topbar">
+    <button class="pill-btn liquid" id="openDrawerBtn" type="button">☰ Styles &amp; Timer</button>
+    <button class="pill-btn liquid" id="stopFocusBtn" type="button">Stop focusing</button>
+  </div>
 
-    <!-- 2. Premium Timer -->
-    <section class="card-block" id="timer">
-      <div class="sec-head">
-        <div>
-          <h2>Focus Timer</h2>
-          <p>Clean intervals with soft completion chime.</p>
-        </div>
-      </div>
-      <div class="timer-layout">
-        <div class="timer-display">
-          <div class="timer-mode-label" id="timerModeLabel">Deep Work · 50m</div>
-          <div class="timer-digits" id="timerDigits">50:00</div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
-        <div>
-          <div class="timer-presets" id="presetRow"></div>
-          <div class="timer-controls">
-            <button class="btn-primary" id="startPauseBtn" type="button">Start</button>
-            <button class="btn-ghost" id="resetTimerBtn" type="button">Reset</button>
-            <button class="btn-ghost" id="stopAllSoundBtn" type="button">Mute Sounds</button>
-          </div>
-          <input class="task-input" id="focusTask" type="text" placeholder="What are you focusing on right now?" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 2-Minute Nature Songs -->
-    <section class="card-block" id="sounds">
-      <div class="sec-head">
-        <div>
-          <h2>2-Minute Natural Soundscapes</h2>
-          <p>Synthesized ambient tracks that loop on a 02:00 cycle — layer multiple tracks together.</p>
-        </div>
-      </div>
-      <div class="sound-grid" id="soundGrid"></div>
-    </section>
-
-    <!-- 4. 12 Premium Real-Time Clocks -->
-    <section class="card-block" id="clocks">
-      <div class="sec-head">
-        <div>
-          <h2>Real-Time Clocks (12 Editions)</h2>
-          <p>Live local time across 12 minimalist &amp; editorial clock faces.</p>
-        </div>
-      </div>
-      <div class="clock-grid" id="clockGrid"></div>
-    </section>
+  <!-- Center Stage: Single Active Clock OR Timer -->
+  <main class="stage" id="stage">
+    <div class="center-card liquid" id="centerCard"></div>
+    <div class="greeting" id="greetingText">Good afternoon, Jay Karotra.</div>
+    <div class="sub-status" id="subStatus">Clock · System 12H</div>
   </main>
+
+  <!-- Bottom-Left Liquid Dock -->
+  <div class="bottom-dock">
+    <button class="pill-btn liquid" id="quickTimerBtn" type="button">⏱ Pomodoro</button>
+    <button class="pill-btn liquid" id="quickSoundBtn" type="button">🌧 White noise ▾</button>
+  </div>
+
+  <!-- Liquid Glass Side Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer liquid" id="sideDrawer" aria-label="Customization Panel">
+    <div class="drawer-head">
+      <span>Liquid Controls</span>
+      <button id="closeDrawerBtn" type="button">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn is-active" data-tab="clocks" type="button">Clocks</button>
+      <button class="tab-btn" data-tab="timer" type="button">Timer</button>
+      <button class="tab-btn" data-tab="sounds" type="button">2m Sound</button>
+      <button class="tab-btn" data-tab="vibe" type="button">Vibe</button>
+    </div>
+
+    <div id="tabContent"></div>
+  </aside>
 
   <script>
     (function () {
-      const MODES = [
-        { id: "deep", label: "Deep Work", sub: "50 min · Rain", mins: 50, sound: "rain" },
-        { id: "pomo", label: "Pomodoro", sub: "25 min · Forest", mins: 25, sound: "forest" },
-        { id: "sprint", label: "Study Sprint", sub: "40 min · Stream", mins: 40, sound: "stream" },
-        { id: "read", label: "Reading", sub: "30 min · Campfire", mins: 30, sound: "campfire" },
-        { id: "trade", label: "Market Prep", sub: "45 min · Night Wind", mins: 45, sound: "wind" },
-        { id: "reset", label: "Mind Reset", sub: "5 min · Ocean", mins: 5, sound: "ocean" }
+      const WALLPAPERS = [
+        { id: "valley", label: "Alpine Valley", url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85" },
+        { id: "forest", label: "Mist Forest", url: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=85" },
+        { id: "coast", label: "Quiet Coast", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85" },
+        { id: "dunes", label: "Sand Horizon", url: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1920&q=85" }
+      ];
+
+      const CLOCK_STYLES = [
+        { id: "default", name: "iOS Glass 12H", cls: "" },
+        { id: "mono", name: "Mono Glass", cls: "style-mono" },
+        { id: "editorial", name: "Editorial Serif", cls: "style-editorial" },
+        { id: "grotesk", name: "Space Grotesk", cls: "style-grotesk" },
+        { id: "pill", name: "Capsule Glass", cls: "style-pill" },
+        { id: "neon", name: "Mint Glass", cls: "style-neon" },
+        { id: "amber", name: "Warm Amber", cls: "style-amber" },
+        { id: "thin", name: "Ultra Thin", cls: "style-thin" },
+        { id: "compact", name: "Underline Desk", cls: "style-compact" },
+        { id: "analog", name: "Analog Glass", cls: "style-analog" },
+        { id: "analog-sec", name: "Analog Chrono", cls: "style-analog" }
       ];
 
       const SOUNDS = [
-        { id: "rain", name: "Soft Rain", type: "pink" },
-        { id: "forest", name: "Forest Canopy", type: "band", freq: 620 },
-        { id: "ocean", name: "Ocean Swell", type: "swell", freq: 240 },
-        { id: "thunder", name: "Distant Thunder", type: "brown" },
-        { id: "campfire", name: "Warm Campfire", type: "crackle" },
-        { id: "wind", name: "Night Wind", type: "band", freq: 420 },
-        { id: "stream", name: "Mountain Stream", type: "band", freq: 1250 },
-        { id: "cafe", name: "Quiet Room Tone", type: "pink" }
+        { id: "white", name: "White Noise (2m)", freq: 1800, type: "lowpass" },
+        { id: "rain", name: "Soft Rain (2m)", freq: 1100, type: "lowpass" },
+        { id: "forest", name: "Forest Breeze (2m)", freq: 620, type: "bandpass" },
+        { id: "ocean", name: "Ocean Swell (2m)", freq: 260, type: "lowpass" },
+        { id: "wind", name: "Night Wind (2m)", freq: 420, type: "bandpass" }
       ];
 
-      const CLOCKS = [
-        { id: "swiss", name: "01 · Swiss Rail", kind: "analog", cls: "c-swiss" },
-        { id: "brass", name: "02 · Brass Atelier", kind: "analog", cls: "c-brass" },
-        { id: "roman", name: "03 · Roman Heritage", kind: "analog", cls: "c-roman" },
-        { id: "braun", name: "04 · Braun Grid", kind: "analog", cls: "c-braun" },
-        { id: "flip", name: "05 · Desk Flip", kind: "digital", cls: "c-flip" },
-        { id: "bauhaus", name: "06 · Bauhaus Ring", kind: "analog", cls: "c-bauhaus" },
-        { id: "oled", name: "07 · Tokyo OLED", kind: "digital", cls: "c-oled" },
-        { id: "ink", name: "08 · Ink Chrono", kind: "analog", cls: "c-ink" },
-        { id: "gmt", name: "09 · GMT Horizon", kind: "analog", cls: "c-gmt" },
-        { id: "solar", name: "10 · Solar Arc", kind: "analog", cls: "c-solar" },
-        { id: "kyoto", name: "11 · Kyoto Slate", kind: "analog", cls: "c-kyoto" },
-        { id: "mondrian", name: "12 · Mondrian Line", kind: "digital", cls: "c-mondrian" }
-      ];
+      const state = {
+        view: "clock", // "clock" | "timer"
+        clockStyle: "default",
+        tab: "clocks",
+        userName: "Jay Karotra",
+        greetingMode: "auto", // auto | morning | afternoon | evening | night
+        wallpaperId: "valley",
+        timerTotal: 25 * 60,
+        timerLeft: 25 * 60,
+        timerRunning: false,
+        activeSound: null
+      };
 
-      // Render Focus Modes
-      const modeGrid = document.getElementById("modeGrid");
-      let activeMode = MODES[0];
-
-      function renderModes() {
-        modeGrid.innerHTML = MODES.map((m) => `
-          <button class="mode-btn ${m.id === activeMode.id ? "is-active" : ""}" data-mode="${m.id}" type="button">
-            <strong>${m.label}</strong>
-            <span>${m.sub}</span>
-          </button>
-        `).join("");
-      }
-
-      // Timer Engine
-      const PRESETS = [15, 25, 40, 50, 90];
-      let totalSec = activeMode.mins * 60;
-      let leftSec = totalSec;
-      let running = false;
-      let timerId = null;
-
-      const presetRow = document.getElementById("presetRow");
-      const timerDigits = document.getElementById("timerDigits");
-      const timerModeLabel = document.getElementById("timerModeLabel");
-      const progressFill = document.getElementById("progressFill");
-      const startPauseBtn = document.getElementById("startPauseBtn");
-
-      function renderPresets() {
-        presetRow.innerHTML = PRESETS.map((mins) => `
-          <button class="preset-btn ${totalSec === mins * 60 ? "is-active" : ""}" data-mins="${mins}" type="button">${mins}m</button>
-        `).join("");
-      }
-
-      function updateTimerUI() {
-        const m = Math.floor(leftSec / 60);
-        const s = leftSec % 60;
-        timerDigits.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-        timerModeLabel.textContent = `${activeMode.label} · ${Math.round(totalSec / 60)}m`;
-        progressFill.style.width = `${Math.max(0, (leftSec / totalSec) * 100)}%`;
-        startPauseBtn.textContent = running ? "Pause" : "Start";
-      }
-
-      function playChime() {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 528;
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(); osc.stop(ctx.currentTime + 1.2);
-        } catch (e) {}
-      }
-
-      startPauseBtn.addEventListener("click", () => {
-        running = !running;
-        if (running) {
-          timerId = setInterval(() => {
-            if (leftSec > 0) {
-              leftSec -= 1;
-              updateTimerUI();
-            } else {
-              running = false;
-              clearInterval(timerId);
-              playChime();
-              updateTimerUI();
-            }
-          }, 1000);
-        } else {
-          clearInterval(timerId);
-        }
-        updateTimerUI();
-      });
-
-      document.getElementById("resetTimerBtn").addEventListener("click", () => {
-        running = false;
-        clearInterval(timerId);
-        leftSec = totalSec;
-        updateTimerUI();
-      });
-
-      // Web Audio 2-Minute Nature Soundscapes
+      let timerInterval = null;
       let audioCtx = null;
-      const activeAudio = new Map();
-      const CYCLE_SEC = 120;
+      let audioNode = null;
 
-      function ensureAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+      const wallpaperEl = document.getElementById("wallpaper");
+      const stageEl = document.getElementById("stage");
+      const centerCard = document.getElementById("centerCard");
+      const greetingEl = document.getElementById("greetingText");
+      const subStatusEl = document.getElementById("subStatus");
+      const tabContent = document.getElementById("tabContent");
+
+      function applyWallpaper() {
+        const wp = WALLPAPERS.find((w) => w.id === state.wallpaperId) || WALLPAPERS[0];
+        wallpaperEl.style.backgroundImage = `url("${wp.url}")`;
       }
 
-      function createNoiseBuffer(kind) {
-        const len = audioCtx.sampleRate * 3;
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0, last = 0;
-        for (let i = 0; i < len; i++) {
-          const white = Math.random() * 2 - 1;
-          if (kind === "brown") {
-            data[i] = (last + 0.02 * white) / 1.02;
-            last = data[i];
-            data[i] *= 3.2;
-          } else if (kind === "crackle") {
-            data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.9 : white * 0.04;
-          } else {
-            b0 = 0.99765 * b0 + white * 0.099046;
-            b1 = 0.96300 * b1 + white * 0.2965164;
-            b2 = 0.57000 * b2 + white * 1.0526913;
-            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
-          }
+      function computeGreeting() {
+        if (state.greetingMode !== "auto") {
+          const map = {
+            morning: "Good morning",
+            afternoon: "Good afternoon",
+            evening: "Good evening",
+            night: "Good night"
+          };
+          return `${map[state.greetingMode]}, ${state.userName}.`;
         }
-        return buf;
+        const h = new Date().getHours();
+        const word = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
+        return `${word}, ${state.userName}.`;
       }
 
-      function toggleSound(sound, vol = 0.45) {
-        if (activeAudio.has(sound.id)) {
-          const entry = activeAudio.get(sound.id);
-          entry.src.stop();
-          activeAudio.delete(sound.id);
-          renderSounds();
+      function formatClock12(now) {
+        let h = now.getHours();
+        const ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        const m = String(now.getMinutes()).padStart(2, "0");
+        return `${String(h).padStart(2, "0")}:${m} ${ampm}`;
+      }
+
+      function renderCenter() {
+        const styleObj = CLOCK_STYLES.find((c) => c.id === state.clockStyle) || CLOCK_STYLES[0];
+        stageEl.className = `stage ${styleObj.cls}`;
+        greetingEl.textContent = computeGreeting();
+
+        if (state.view === "timer") {
+          const m = Math.floor(state.timerLeft / 60);
+          const s = state.timerLeft % 60;
+          centerCard.innerHTML = `
+            <div class="time-main">${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}</div>
+            <div class="timer-actions">
+              <button class="pill-btn liquid" id="stageToggleTimer" type="button">${state.timerRunning ? "Pause" : "Start"}</button>
+              <button class="pill-btn liquid" id="stageResetTimer" type="button">Reset</button>
+              <button class="pill-btn liquid" id="stageBackClock" type="button">Clock</button>
+            </div>
+          `;
+          subStatusEl.textContent = `Focus Timer · ${Math.round(state.timerTotal / 60)} Min`;
+
+          document.getElementById("stageToggleTimer").addEventListener("click", toggleTimer);
+          document.getElementById("stageResetTimer").addEventListener("click", resetTimer);
+          document.getElementById("stageBackClock").addEventListener("click", () => { state.view = "clock"; renderCenter(); });
           return;
         }
-        ensureAudio();
+
+        const now = new Date();
+        if (state.clockStyle === "analog" || state.clockStyle === "analog-sec") {
+          const sDeg = now.getSeconds() * 6;
+          const mDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
+          const hDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
+          centerCard.innerHTML = `
+            <div class="analog-wrap">
+              <div class="hand h" style="transform:rotate(${hDeg}deg)"></div>
+              <div class="hand m" style="transform:rotate(${mDeg}deg)"></div>
+              ${state.clockStyle === "analog-sec" ? `<div class="hand s" style="transform:rotate(${sDeg}deg)"></div>` : ""}
+              <div class="center-pin"></div>
+            </div>
+          `;
+        } else {
+          centerCard.innerHTML = `<div class="time-main">${formatClock12(now)}</div>`;
+        }
+        subStatusEl.textContent = `${styleObj.name}${state.activeSound ? ` · ${state.activeSound.toUpperCase()} 2m` : ""}`;
+      }
+
+      function toggleTimer() {
+        state.timerRunning = !state.timerRunning;
+        clearInterval(timerInterval);
+        if (state.timerRunning) {
+          timerInterval = setInterval(() => {
+            if (state.timerLeft > 0) {
+              state.timerLeft -= 1;
+              renderCenter();
+            } else {
+              state.timerRunning = false;
+              clearInterval(timerInterval);
+              renderCenter();
+            }
+          }, 1000);
+        }
+        renderCenter();
+      }
+
+      function resetTimer() {
+        state.timerRunning = false;
+        clearInterval(timerInterval);
+        state.timerLeft = state.timerTotal;
+        renderCenter();
+      }
+
+      function toggleSound(soundId) {
+        if (audioNode) {
+          try { audioNode.stop(); } catch (e) {}
+          audioNode = null;
+        }
+        if (state.activeSound === soundId) {
+          state.activeSound = null;
+          renderTab();
+          renderCenter();
+          return;
+        }
+        const cfg = SOUNDS.find((s) => s.id === soundId) || SOUNDS[0];
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * 0.14;
+
         const src = audioCtx.createBufferSource();
-        src.buffer = createNoiseBuffer(sound.type);
+        src.buffer = buf;
         src.loop = true;
 
         const filter = audioCtx.createBiquadFilter();
-        filter.type = sound.type === "band" ? "bandpass" : "lowpass";
-        filter.frequency.value = sound.freq || (sound.type === "brown" ? 220 : 1400);
+        filter.type = cfg.type;
+        filter.frequency.value = cfg.freq;
 
         const gain = audioCtx.createGain();
-        gain.gain.value = vol * 0.22;
+        gain.gain.value = 0.25;
 
         src.connect(filter);
         filter.connect(gain);
         gain.connect(audioCtx.destination);
         src.start();
 
-        activeAudio.set(sound.id, { src, gain, startedAt: Date.now() });
-        renderSounds();
+        audioNode = src;
+        state.activeSound = soundId;
+        renderTab();
+        renderCenter();
       }
 
-      const soundGrid = document.getElementById("soundGrid");
-      function renderSounds() {
-        soundGrid.innerHTML = SOUNDS.map((s) => {
-          const playing = activeAudio.has(s.id);
-          return `
-            <div class="sound-card ${playing ? "is-playing" : ""}" data-sound-card="${s.id}">
-              <div class="sound-top">
-                <div class="sound-title">${s.name}</div>
-                <div class="sound-meta" id="cycle-${s.id}">02:00</div>
-              </div>
-              <input class="sound-vol" data-vol="${s.id}" type="range" min="0" max="1" step="0.05" value="0.45" />
-              <div class="sound-top">
-                <span style="font-size:12px;color:var(--muted);">2-min loop</span>
-                <button class="sound-toggle" data-toggle-sound="${s.id}" type="button">${playing ? "Stop" : "Play"}</button>
-              </div>
+      function renderTab() {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === state.tab));
+
+        if (state.tab === "clocks") {
+          tabContent.innerHTML = `
+            <div class="section-label">Select Clock Style (Shows in Center)</div>
+            <div class="option-list">
+              ${CLOCK_STYLES.map((c) => `
+                <button class="opt-btn ${state.view === "clock" && state.clockStyle === c.id ? "is-active" : ""}" data-pick-clock="${c.id}" type="button">
+                  <span>${c.name}</span><span>→</span>
+                </button>
+              `).join("")}
             </div>
           `;
-        }).join("");
+        } else if (state.tab === "timer") {
+          tabContent.innerHTML = `
+            <div class="section-label">Set Custom Minutes &amp; Load in Center</div>
+            <div class="field-row" style="margin-bottom:12px;">
+              <input class="glass-input" id="customMinInput" type="number" min="1" max="240" value="${Math.round(state.timerTotal / 60)}" />
+              <button class="pill-btn liquid" id="applyCustomTimer" type="button">Set</button>
+            </div>
+            <div class="option-list">
+              ${[5, 15, 25, 45, 60, 90].map((m) => `
+                <button class="opt-btn ${state.view === "timer" && Math.round(state.timerTotal / 60) === m ? "is-active" : ""}" data-preset-min="${m}" type="button">
+                  <span>${m} Minutes Focus</span><span>Load</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+          document.getElementById("applyCustomTimer").addEventListener("click", () => {
+            const val = Math.max(1, Math.min(240, Number(document.getElementById("customMinInput").value) || 25));
+            state.timerTotal = val * 60;
+            state.timerLeft = state.timerTotal;
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            state.view = "timer";
+            renderCenter();
+            renderTab();
+          });
+        } else if (state.tab === "sounds") {
+          tabContent.innerHTML = `
+            <div class="section-label">2-Minute Natural Audio Loops</div>
+            <div class="option-list">
+              ${SOUNDS.map((s) => `
+                <button class="opt-btn ${state.activeSound === s.id ? "is-active" : ""}" data-pick-sound="${s.id}" type="button">
+                  <span>${s.name}</span><span>${state.activeSound === s.id ? "Playing" : "Play"}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          tabContent.innerHTML = `
+            <div class="section-label">Greeting Name</div>
+            <input class="glass-input" id="nameInput" type="text" value="${state.userName}" style="margin-bottom:12px;" />
+            <div class="section-label">Greeting Period</div>
+            <select class="glass-select" id="greetSelect" style="margin-bottom:14px;">
+              <option value="auto" ${state.greetingMode === "auto" ? "selected" : ""}>Auto (Time of Day)</option>
+              <option value="morning" ${state.greetingMode === "morning" ? "selected" : ""}>Good morning</option>
+              <option value="afternoon" ${state.greetingMode === "afternoon" ? "selected" : ""}>Good afternoon</option>
+              <option value="evening" ${state.greetingMode === "evening" ? "selected" : ""}>Good evening</option>
+              <option value="night" ${state.greetingMode === "night" ? "selected" : ""}>Good night</option>
+            </select>
+            <div class="section-label">Wallpaper</div>
+            <div class="option-list">
+              ${WALLPAPERS.map((w) => `
+                <button class="opt-btn ${state.wallpaperId === w.id ? "is-active" : ""}" data-pick-wp="${w.id}" type="button">
+                  <span>${w.label}</span><span>✓</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+          document.getElementById("nameInput").addEventListener("input", (e) => {
+            state.userName = e.target.value.trim() || "Jay Karotra";
+            renderCenter();
+          });
+          document.getElementById("greetSelect").addEventListener("change", (e) => {
+            state.greetingMode = e.target.value;
+            renderCenter();
+          });
+        }
       }
 
-      document.getElementById("stopAllSoundBtn").addEventListener("click", () => {
-        activeAudio.forEach((entry) => entry.src.stop());
-        activeAudio.clear();
-        renderSounds();
+      const sideDrawer = document.getElementById("sideDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      function openDrawer(tabName) {
+        if (tabName) state.tab = tabName;
+        renderTab();
+        sideDrawer.classList.add("is-open");
+        drawerBackdrop.classList.add("is-open");
+      }
+      function closeDrawer() {
+        sideDrawer.classList.remove("is-open");
+        drawerBackdrop.classList.remove("is-open");
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => openDrawer());
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+
+      document.getElementById("quickTimerBtn").addEventListener("click", () => {
+        state.view = "timer";
+        renderCenter();
       });
-
-      // Render 12 Real-Time Clocks
-      const clockGrid = document.getElementById("clockGrid");
-      clockGrid.innerHTML = CLOCKS.map((c) => `
-        <div class="clock-card ${c.cls}">
-          <div class="clock-name">${c.name}</div>
-          ${c.kind === "analog"
-            ? `<div class="dial">
-                 <div class="hand hour" id="h-${c.id}"></div>
-                 <div class="hand min" id="m-${c.id}"></div>
-                 <div class="hand sec" id="s-${c.id}"></div>
-                 <div class="center-dot"></div>
-               </div>`
-            : `<div class="dial" id="d-${c.id}">--:--:--</div>`
-          }
-          <div class="clock-digital" id="lbl-${c.id}">Local Time</div>
-        </div>
-      `).join("");
-
-      function tickClocks() {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const mm = String(now.getMinutes()).padStart(2, "0");
-        const ss = String(now.getSeconds()).padStart(2, "0");
-        document.getElementById("headerClock").textContent = `${hh}:${mm}:${ss}`;
-
-        const secDeg = now.getSeconds() * 6;
-        const minDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
-        const hourDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
-
-        CLOCKS.forEach((c) => {
-          if (c.kind === "analog") {
-            const hEl = document.getElementById(`h-${c.id}`);
-            const mEl = document.getElementById(`m-${c.id}`);
-            const sEl = document.getElementById(`s-${c.id}`);
-            if (hEl) hEl.style.transform = `rotate(${hourDeg}deg)`;
-            if (mEl) mEl.style.transform = `rotate(${minDeg}deg)`;
-            if (sEl) sEl.style.transform = `rotate(${secDeg}deg)`;
-          } else {
-            const dEl = document.getElementById(`d-${c.id}`);
-            if (dEl) dEl.textContent = `${hh}:${mm}:${ss}`;
-          }
-          const lbl = document.getElementById(`lbl-${c.id}`);
-          if (lbl) lbl.textContent = `${hh}:${mm}:${ss}`;
-        });
-
-        activeAudio.forEach((entry, id) => {
-          const elapsed = Math.floor((Date.now() - entry.startedAt) / 1000) % CYCLE_SEC;
-          const rem = CYCLE_SEC - elapsed;
-          const el = document.getElementById(`cycle-${id}`);
-          if (el) el.textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
-        });
-      }
+      document.getElementById("quickSoundBtn").addEventListener("click", () => openDrawer("sounds"));
+      document.getElementById("stopFocusBtn").addEventListener("click", () => {
+        state.view = "clock";
+        state.timerRunning = false;
+        clearInterval(timerInterval);
+        if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
+        state.activeSound = null;
+        renderCenter();
+      });
 
       document.addEventListener("click", (e) => {
-        const modeBtn = e.target.closest("[data-mode]");
-        if (modeBtn) {
-          activeMode = MODES.find((m) => m.id === modeBtn.dataset.mode) || MODES[0];
-          running = false;
-          clearInterval(timerId);
-          totalSec = activeMode.mins * 60;
-          leftSec = totalSec;
-          renderModes();
-          renderPresets();
-          updateTimerUI();
+        const tab = e.target.closest("[data-tab]");
+        if (tab) { state.tab = tab.dataset.tab; renderTab(); return; }
+
+        const clk = e.target.closest("[data-pick-clock]");
+        if (clk) {
+          state.clockStyle = clk.dataset.pickClock;
+          state.view = "clock";
+          renderCenter();
+          renderTab();
           return;
         }
-        const presetBtn = e.target.closest("[data-mins]");
-        if (presetBtn) {
-          running = false;
-          clearInterval(timerId);
-          totalSec = Number(presetBtn.dataset.mins) * 60;
-          leftSec = totalSec;
-          renderPresets();
-          updateTimerUI();
+
+        const pMin = e.target.closest("[data-preset-min]");
+        if (pMin) {
+          state.timerTotal = Number(pMin.dataset.presetMin) * 60;
+          state.timerLeft = state.timerTotal;
+          state.timerRunning = false;
+          clearInterval(timerInterval);
+          state.view = "timer";
+          renderCenter();
+          renderTab();
           return;
         }
-        const soundBtn = e.target.closest("[data-toggle-sound]");
-        if (soundBtn) {
-          const s = SOUNDS.find((x) => x.id === soundBtn.dataset.toggleSound);
-          const card = soundBtn.closest(".sound-card");
-          const vol = card ? Number(card.querySelector(".sound-vol").value) : 0.45;
-          if (s) toggleSound(s, vol);
-        }
+
+        const snd = e.target.closest("[data-pick-sound]");
+        if (snd) { toggleSound(snd.dataset.pickSound); return; }
+
+        const wp = e.target.closest("[data-pick-wp]");
+        if (wp) { state.wallpaperId = wp.dataset.pickWp; applyWallpaper(); renderTab(); }
       });
 
-      document.addEventListener("input", (e) => {
-        const volEl = e.target.closest("[data-vol]");
-        if (!volEl) return;
-        const entry = activeAudio.get(volEl.dataset.vol);
-        if (entry && audioCtx) {
-          entry.gain.gain.setTargetAtTime(Number(volEl.value) * 0.22, audioCtx.currentTime, 0.05);
-        }
-      });
-
-      renderModes();
-      renderPresets();
-      updateTimerUI();
-      renderSounds();
-      tickClocks();
-      setInterval(tickClocks, 1000);
+      applyWallpaper();
+      renderCenter();
+      renderTab();
+      setInterval(() => { if (state.view === "clock") renderCenter(); }, 1000);
     })();
   </script>
 </body>
