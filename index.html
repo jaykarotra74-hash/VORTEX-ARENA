@@ -10,11 +10,10 @@
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.14);
-      --glass-bg-strong: rgba(20, 24, 28, 0.42);
       --glass-border: rgba(255, 255, 255, 0.34);
       --glass-highlight: rgba(255, 255, 255, 0.55);
       --ink: #ffffff;
-      --muted: rgba(255, 255, 255, 0.78);
+      --muted: rgba(255, 255, 255, 0.8);
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
     }
 
@@ -23,7 +22,6 @@
     body {
       font-family: "Inter", system-ui, sans-serif;
       color: var(--ink);
-      position: relative;
       background: #0d1318;
       -webkit-font-smoothing: antialiased;
     }
@@ -31,14 +29,13 @@
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; border: 0; background: transparent; }
 
-    /* Full-bleed Wallpaper + Liquid Specular Sheen */
     .wallpaper {
       position: fixed;
       inset: 0;
       background-size: cover;
       background-position: center;
       transform: scale(1.04);
-      transition: background-image 0.6s ease, filter 0.5s ease;
+      transition: background-image 0.6s ease;
       z-index: 0;
     }
     .wallpaper::after {
@@ -52,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* Liquid Glass Utility */
     .liquid {
       background: var(--glass-bg);
       backdrop-filter: blur(26px) saturate(185%) contrast(1.06);
@@ -64,7 +60,6 @@
         var(--shadow);
     }
 
-    /* Top Bar */
     .topbar {
       position: fixed;
       top: 18px;
@@ -83,7 +78,6 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
-      letter-spacing: 0.02em;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -91,7 +85,6 @@
     }
     .pill-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.22); }
 
-    /* Center Stage (Only 1 Clock OR 1 Timer at a time) */
     .stage {
       position: relative;
       z-index: 10;
@@ -109,27 +102,9 @@
       padding: 34px 44px;
       border-radius: 34px;
       min-width: min(560px, 92vw);
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s ease;
     }
 
-    .greeting {
-      margin-top: 12px;
-      font-size: clamp(19px, 2.5vw, 28px);
-      font-weight: 400;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-      text-shadow: 0 2px 18px rgba(0,0,0,0.35);
-    }
-
-    .sub-status {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    /* Clock Style Variations on Center Stage */
     .time-main {
       font-family: "Inter", sans-serif;
       font-size: clamp(58px, 11vw, 112px);
@@ -147,7 +122,6 @@
     .style-thin .time-main { font-weight: 200; letter-spacing: 0.02em; }
     .style-compact .time-main { font-size: clamp(46px, 8vw, 84px); border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 10px; }
 
-    /* Analog Clock Face */
     .analog-wrap {
       width: 210px;
       height: 210px;
@@ -158,6 +132,26 @@
       position: relative;
       box-shadow: inset 0 0 24px rgba(0,0,0,0.25);
     }
+    .analog-wrap.style-roman {
+      border-color: rgba(255, 224, 130, 0.8);
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.3) 100%);
+    }
+    .analog-wrap.style-minimal-ring {
+      border: 4px solid rgba(255, 255, 255, 0.48);
+      background: transparent;
+    }
+    .dial-mark {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.88);
+    }
+    .dial-mark.m12 { top: 10px; left: 50%; transform: translateX(-50%); }
+    .dial-mark.m3  { right: 12px; top: 50%; transform: translateY(-50%); }
+    .dial-mark.m6  { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .dial-mark.m9  { left: 12px; top: 50%; transform: translateY(-50%); }
+    .analog-wrap.style-roman .dial-mark { font-family: "Cormorant Garamond", Georgia, serif; font-size: 15px; color: #ffe082; }
+
     .hand {
       position: absolute;
       bottom: 50%;
@@ -174,7 +168,32 @@
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     }
 
-    /* Timer inline controls when Timer is selected in center */
+    .greeting {
+      margin-top: 14px;
+      font-size: clamp(20px, 2.6vw, 30px);
+      font-weight: 400;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.35);
+    }
+
+    .liquid-progress-wrap {
+      width: min(440px, 82vw);
+      height: 10px;
+      margin: 20px auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      overflow: hidden;
+      display: none;
+    }
+    .liquid-progress-wrap.is-visible { display: block; }
+    .liquid-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(185,246,202,0.88), rgba(147,197,253,0.92));
+      transition: width 0.5s linear;
+    }
+
     .timer-actions {
       margin-top: 18px;
       display: inline-flex;
@@ -183,7 +202,6 @@
       justify-content: center;
     }
 
-    /* Bottom-Left Liquid Dock (Like screenshot: Pomodoro + White noise) */
     .bottom-dock {
       position: fixed;
       left: 20px;
@@ -194,7 +212,6 @@
       align-items: center;
     }
 
-    /* Liquid Glass Side Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -211,44 +228,33 @@
       top: 14px;
       right: 14px;
       bottom: 14px;
-      width: min(370px, calc(100vw - 28px));
+      width: min(380px, calc(100vw - 28px));
       z-index: 60;
       border-radius: 28px;
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       overflow-y: auto;
       transform: translateX(calc(100% + 28px));
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .side-drawer.is-open { transform: translateX(0); }
 
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 600;
-    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: rgba(0,0,0,0.22);
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(0,0,0,0.24);
       padding: 4px;
       border-radius: 14px;
     }
-    .tab-btn {
-      padding: 7px 6px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-    }
+    .tab-btn { padding: 7px 4px; border-radius: 10px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
     .tab-btn.is-active { background: rgba(255,255,255,0.24); color: #fff; }
 
+    .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 6px; }
     .option-list { display: grid; gap: 8px; }
     .opt-btn {
       width: 100%;
@@ -262,14 +268,10 @@
       justify-content: space-between;
       align-items: center;
     }
-    .opt-btn.is-active {
-      background: rgba(255,255,255,0.28);
-      border-color: rgba(255,255,255,0.65);
-      font-weight: 600;
-    }
+    .opt-btn.is-active { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.65); font-weight: 600; }
 
     .field-row { display: flex; gap: 8px; align-items: center; }
-    .glass-input, .glass-select {
+    .glass-input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -277,38 +279,39 @@
       border: 1px solid rgba(255,255,255,0.25);
       font-size: 13px;
     }
-    .section-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
+    .note-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.24);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 12px;
+      line-height: 1.5;
       color: var(--muted);
-      margin-bottom: 6px;
     }
+    .note-box a { color: #fff; text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="wallpaper" id="wallpaper"></div>
 
-  <!-- Top Controls -->
   <div class="topbar">
     <button class="pill-btn liquid" id="openDrawerBtn" type="button">☰ Styles &amp; Timer</button>
     <button class="pill-btn liquid" id="stopFocusBtn" type="button">Stop focusing</button>
   </div>
 
-  <!-- Center Stage: Single Active Clock OR Timer -->
   <main class="stage" id="stage">
     <div class="center-card liquid" id="centerCard"></div>
-    <div class="greeting" id="greetingText">Good afternoon, Jay Karotra.</div>
-    <div class="sub-status" id="subStatus">Clock · System 12H</div>
+    <div class="greeting" id="greetingText"></div>
+    <div class="liquid-progress-wrap" id="liquidProgressWrap">
+      <div class="liquid-progress-fill" id="liquidProgressFill"></div>
+    </div>
   </main>
 
-  <!-- Bottom-Left Liquid Dock -->
   <div class="bottom-dock">
     <button class="pill-btn liquid" id="quickTimerBtn" type="button">⏱ Pomodoro</button>
     <button class="pill-btn liquid" id="quickSoundBtn" type="button">🌧 White noise ▾</button>
   </div>
 
-  <!-- Liquid Glass Side Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="side-drawer liquid" id="sideDrawer" aria-label="Customization Panel">
     <div class="drawer-head">
@@ -320,6 +323,7 @@
       <button class="tab-btn is-active" data-tab="clocks" type="button">Clocks</button>
       <button class="tab-btn" data-tab="timer" type="button">Timer</button>
       <button class="tab-btn" data-tab="sounds" type="button">2m Sound</button>
+      <button class="tab-btn" data-tab="music" type="button">2026</button>
       <button class="tab-btn" data-tab="vibe" type="button">Vibe</button>
     </div>
 
@@ -346,7 +350,9 @@
         { id: "thin", name: "Ultra Thin", cls: "style-thin" },
         { id: "compact", name: "Underline Desk", cls: "style-compact" },
         { id: "analog", name: "Analog Glass", cls: "style-analog" },
-        { id: "analog-sec", name: "Analog Chrono", cls: "style-analog" }
+        { id: "analog-sec", name: "Analog Chrono", cls: "style-analog" },
+        { id: "analog-roman", name: "Analog Roman Gold", cls: "style-analog" },
+        { id: "analog-ring", name: "Analog Minimal Ring", cls: "style-analog" }
       ];
 
       const SOUNDS = [
@@ -358,27 +364,31 @@
       ];
 
       const state = {
-        view: "clock", // "clock" | "timer"
+        view: "clock",
         clockStyle: "default",
         tab: "clocks",
-        userName: "Jay Karotra",
-        greetingMode: "auto", // auto | morning | afternoon | evening | night
         wallpaperId: "valley",
+        glassBlur: 26,
+        clockScale: 1,
+        showSeconds: true,
         timerTotal: 25 * 60,
         timerLeft: 25 * 60,
         timerRunning: false,
-        activeSound: null
+        activeSound: null,
+        localTrackName: null
       };
 
       let timerInterval = null;
       let audioCtx = null;
       let audioNode = null;
+      const localAudio = new Audio();
 
       const wallpaperEl = document.getElementById("wallpaper");
       const stageEl = document.getElementById("stage");
       const centerCard = document.getElementById("centerCard");
       const greetingEl = document.getElementById("greetingText");
-      const subStatusEl = document.getElementById("subStatus");
+      const progressWrap = document.getElementById("liquidProgressWrap");
+      const progressFill = document.getElementById("liquidProgressFill");
       const tabContent = document.getElementById("tabContent");
 
       function applyWallpaper() {
@@ -387,18 +397,11 @@
       }
 
       function computeGreeting() {
-        if (state.greetingMode !== "auto") {
-          const map = {
-            morning: "Good morning",
-            afternoon: "Good afternoon",
-            evening: "Good evening",
-            night: "Good night"
-          };
-          return `${map[state.greetingMode]}, ${state.userName}.`;
-        }
         const h = new Date().getHours();
-        const word = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
-        return `${word}, ${state.userName}.`;
+        if (h >= 5 && h < 12) return "Good morning.";
+        if (h >= 12 && h < 17) return "Good afternoon.";
+        if (h >= 17 && h < 21) return "Good evening.";
+        return "Good night.";
       }
 
       function formatClock12(now) {
@@ -412,11 +415,16 @@
       function renderCenter() {
         const styleObj = CLOCK_STYLES.find((c) => c.id === state.clockStyle) || CLOCK_STYLES[0];
         stageEl.className = `stage ${styleObj.cls}`;
+        centerCard.style.backdropFilter = `blur(${state.glassBlur}px) saturate(185%) contrast(1.06)`;
+        centerCard.style.webkitBackdropFilter = `blur(${state.glassBlur}px) saturate(185%) contrast(1.06)`;
+        centerCard.style.transform = `scale(${state.clockScale})`;
         greetingEl.textContent = computeGreeting();
 
         if (state.view === "timer") {
           const m = Math.floor(state.timerLeft / 60);
           const s = state.timerLeft % 60;
+          const pct = state.timerTotal > 0 ? Math.max(0, (state.timerLeft / state.timerTotal) * 100) : 0;
+
           centerCard.innerHTML = `
             <div class="time-main">${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}</div>
             <div class="timer-actions">
@@ -425,7 +433,8 @@
               <button class="pill-btn liquid" id="stageBackClock" type="button">Clock</button>
             </div>
           `;
-          subStatusEl.textContent = `Focus Timer · ${Math.round(state.timerTotal / 60)} Min`;
+          progressWrap.classList.add("is-visible");
+          progressFill.style.width = `${pct}%`;
 
           document.getElementById("stageToggleTimer").addEventListener("click", toggleTimer);
           document.getElementById("stageResetTimer").addEventListener("click", resetTimer);
@@ -433,23 +442,32 @@
           return;
         }
 
+        progressWrap.classList.remove("is-visible");
         const now = new Date();
-        if (state.clockStyle === "analog" || state.clockStyle === "analog-sec") {
+
+        if (state.clockStyle.startsWith("analog")) {
           const sDeg = now.getSeconds() * 6;
           const mDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
           const hDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
+          const extraCls =
+            state.clockStyle === "analog-roman" ? "style-roman" :
+            state.clockStyle === "analog-ring" ? "style-minimal-ring" : "";
+          const marks = state.clockStyle === "analog-roman"
+            ? '<span class="dial-mark m12">XII</span><span class="dial-mark m3">III</span><span class="dial-mark m6">VI</span><span class="dial-mark m9">IX</span>'
+            : '<span class="dial-mark m12">12</span><span class="dial-mark m3">3</span><span class="dial-mark m6">6</span><span class="dial-mark m9">9</span>';
+
           centerCard.innerHTML = `
-            <div class="analog-wrap">
+            <div class="analog-wrap ${extraCls}">
+              ${marks}
               <div class="hand h" style="transform:rotate(${hDeg}deg)"></div>
               <div class="hand m" style="transform:rotate(${mDeg}deg)"></div>
-              ${state.clockStyle === "analog-sec" ? `<div class="hand s" style="transform:rotate(${sDeg}deg)"></div>` : ""}
+              ${(state.showSeconds || state.clockStyle === "analog-sec") ? `<div class="hand s" style="transform:rotate(${sDeg}deg)"></div>` : ""}
               <div class="center-pin"></div>
             </div>
           `;
         } else {
           centerCard.innerHTML = `<div class="time-main">${formatClock12(now)}</div>`;
         }
-        subStatusEl.textContent = `${styleObj.name}${state.activeSound ? ` · ${state.activeSound.toUpperCase()} 2m` : ""}`;
       }
 
       function toggleTimer() {
@@ -485,7 +503,6 @@
         if (state.activeSound === soundId) {
           state.activeSound = null;
           renderTab();
-          renderCenter();
           return;
         }
         const cfg = SOUNDS.find((s) => s.id === soundId) || SOUNDS[0];
@@ -515,7 +532,6 @@
         audioNode = src;
         state.activeSound = soundId;
         renderTab();
-        renderCenter();
       }
 
       function renderTab() {
@@ -523,7 +539,7 @@
 
         if (state.tab === "clocks") {
           tabContent.innerHTML = `
-            <div class="section-label">Select Clock Style (Shows in Center)</div>
+            <div class="section-label">Clock Styles</div>
             <div class="option-list">
               ${CLOCK_STYLES.map((c) => `
                 <button class="opt-btn ${state.view === "clock" && state.clockStyle === c.id ? "is-active" : ""}" data-pick-clock="${c.id}" type="button">
@@ -534,7 +550,7 @@
           `;
         } else if (state.tab === "timer") {
           tabContent.innerHTML = `
-            <div class="section-label">Set Custom Minutes &amp; Load in Center</div>
+            <div class="section-label">Set Custom Minutes</div>
             <div class="field-row" style="margin-bottom:12px;">
               <input class="glass-input" id="customMinInput" type="number" min="1" max="240" value="${Math.round(state.timerTotal / 60)}" />
               <button class="pill-btn liquid" id="applyCustomTimer" type="button">Set</button>
@@ -559,7 +575,7 @@
           });
         } else if (state.tab === "sounds") {
           tabContent.innerHTML = `
-            <div class="section-label">2-Minute Natural Audio Loops</div>
+            <div class="section-label">2-Minute Natural Soundscapes</div>
             <div class="option-list">
               ${SOUNDS.map((s) => `
                 <button class="opt-btn ${state.activeSound === s.id ? "is-active" : ""}" data-pick-sound="${s.id}" type="button">
@@ -568,18 +584,53 @@
               `).join("")}
             </div>
           `;
+        } else if (state.tab === "music") {
+          tabContent.innerHTML = `
+            <div class="section-label">2026 Bollywood Audio</div>
+            <div class="note-box" style="margin-bottom:12px;">
+              Verified 2026 Bollywood tracks require a licensed streaming catalog, so built-in placeholder lists are omitted to avoid broken/fake tracks. Open external playlists or load your own local MP3/M4A file:
+              <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="https://open.spotify.com/search/Bollywood%202026" target="_blank" rel="noopener">Spotify ↗</a>
+                <a href="https://music.youtube.com/search?q=Bollywood+2026" target="_blank" rel="noopener">YT Music ↗</a>
+                <a href="https://www.jiosaavn.com/search/Bollywood%202026" target="_blank" rel="noopener">JioSaavn ↗</a>
+              </div>
+            </div>
+            <label class="opt-btn" style="cursor:pointer;">
+              <span>${state.localTrackName ? state.localTrackName : "Load Local Audio File"}</span>
+              <span>Browse</span>
+              <input id="localAudioInput" type="file" accept="audio/*" style="display:none;" />
+            </label>
+            ${state.localTrackName ? `<button class="opt-btn" id="stopLocalAudio" type="button" style="margin-top:8px;"><span>Stop Local Audio</span><span>✕</span></button>` : ""}
+          `;
+          const inp = document.getElementById("localAudioInput");
+          if (inp) {
+            inp.addEventListener("change", (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              localAudio.src = URL.createObjectURL(file);
+              localAudio.loop = true;
+              localAudio.play().catch(() => {});
+              state.localTrackName = file.name;
+              renderTab();
+            });
+          }
+          const stopBtn = document.getElementById("stopLocalAudio");
+          if (stopBtn) {
+            stopBtn.addEventListener("click", () => {
+              localAudio.pause();
+              state.localTrackName = null;
+              renderTab();
+            });
+          }
         } else {
           tabContent.innerHTML = `
-            <div class="section-label">Greeting Name</div>
-            <input class="glass-input" id="nameInput" type="text" value="${state.userName}" style="margin-bottom:12px;" />
-            <div class="section-label">Greeting Period</div>
-            <select class="glass-select" id="greetSelect" style="margin-bottom:14px;">
-              <option value="auto" ${state.greetingMode === "auto" ? "selected" : ""}>Auto (Time of Day)</option>
-              <option value="morning" ${state.greetingMode === "morning" ? "selected" : ""}>Good morning</option>
-              <option value="afternoon" ${state.greetingMode === "afternoon" ? "selected" : ""}>Good afternoon</option>
-              <option value="evening" ${state.greetingMode === "evening" ? "selected" : ""}>Good evening</option>
-              <option value="night" ${state.greetingMode === "night" ? "selected" : ""}>Good night</option>
-            </select>
+            <div class="section-label">Liquid Glass Blur (${state.glassBlur}px)</div>
+            <input class="glass-input" id="blurRange" type="range" min="4" max="44" value="${state.glassBlur}" style="padding:4px;margin-bottom:12px;" />
+            <div class="section-label">Clock Size</div>
+            <input class="glass-input" id="scaleRange" type="range" min="0.7" max="1.25" step="0.05" value="${state.clockScale}" style="padding:4px;margin-bottom:12px;" />
+            <button class="opt-btn ${state.showSeconds ? "is-active" : ""}" id="toggleSecBtn" type="button" style="margin-bottom:12px;">
+              <span>Seconds Hand (Analog)</span><span>${state.showSeconds ? "ON" : "OFF"}</span>
+            </button>
             <div class="section-label">Wallpaper</div>
             <div class="option-list">
               ${WALLPAPERS.map((w) => `
@@ -589,14 +640,9 @@
               `).join("")}
             </div>
           `;
-          document.getElementById("nameInput").addEventListener("input", (e) => {
-            state.userName = e.target.value.trim() || "Jay Karotra";
-            renderCenter();
-          });
-          document.getElementById("greetSelect").addEventListener("change", (e) => {
-            state.greetingMode = e.target.value;
-            renderCenter();
-          });
+          document.getElementById("blurRange").addEventListener("input", (e) => { state.glassBlur = Number(e.target.value); renderCenter(); });
+          document.getElementById("scaleRange").addEventListener("input", (e) => { state.clockScale = Number(e.target.value); renderCenter(); });
+          document.getElementById("toggleSecBtn").addEventListener("click", () => { state.showSeconds = !state.showSeconds; renderCenter(); renderTab(); });
         }
       }
 
@@ -617,10 +663,7 @@
       document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
       drawerBackdrop.addEventListener("click", closeDrawer);
 
-      document.getElementById("quickTimerBtn").addEventListener("click", () => {
-        state.view = "timer";
-        renderCenter();
-      });
+      document.getElementById("quickTimerBtn").addEventListener("click", () => { state.view = "timer"; renderCenter(); });
       document.getElementById("quickSoundBtn").addEventListener("click", () => openDrawer("sounds"));
       document.getElementById("stopFocusBtn").addEventListener("click", () => {
         state.view = "clock";
@@ -628,22 +671,15 @@
         clearInterval(timerInterval);
         if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
         state.activeSound = null;
+        localAudio.pause();
         renderCenter();
       });
 
       document.addEventListener("click", (e) => {
         const tab = e.target.closest("[data-tab]");
         if (tab) { state.tab = tab.dataset.tab; renderTab(); return; }
-
         const clk = e.target.closest("[data-pick-clock]");
-        if (clk) {
-          state.clockStyle = clk.dataset.pickClock;
-          state.view = "clock";
-          renderCenter();
-          renderTab();
-          return;
-        }
-
+        if (clk) { state.clockStyle = clk.dataset.pickClock; state.view = "clock"; renderCenter(); renderTab(); return; }
         const pMin = e.target.closest("[data-preset-min]");
         if (pMin) {
           state.timerTotal = Number(pMin.dataset.presetMin) * 60;
@@ -655,10 +691,8 @@
           renderTab();
           return;
         }
-
         const snd = e.target.closest("[data-pick-sound]");
         if (snd) { toggleSound(snd.dataset.pickSound); return; }
-
         const wp = e.target.closest("[data-pick-wp]");
         if (wp) { state.wallpaperId = wp.dataset.pickWp; applyWallpaper(); renderTab(); }
       });
@@ -671,229 +705,3 @@
   </script>
 </body>
 </html>
-<!-- === ADD-ON BLOCK: Paste this right before </body> === -->
-<style>
-  /* Hide bottom sub-status line */
-  .sub-status {
-    display: none !important;
-  }
-
-  /* Liquid Glass Timer Progress Bar */
-  .liquid-progress-wrap {
-    width: min(440px, 82vw);
-    height: 10px;
-    margin: 20px auto 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.36);
-    backdrop-filter: blur(18px) saturate(185%);
-    -webkit-backdrop-filter: blur(18px) saturate(185%);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 8px 24px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-    display: none;
-  }
-  .liquid-progress-wrap.is-visible {
-    display: block;
-  }
-  .liquid-progress-fill {
-    height: 100%;
-    width: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(185, 246, 202, 0.85), rgba(147, 197, 253, 0.92));
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.72);
-    transition: width 0.5s linear;
-  }
-
-  /* Extra Analog Clock Dials */
-  .analog-wrap.style-roman {
-    border: 2px solid rgba(255, 224, 130, 0.8);
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.3) 100%);
-    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35), 0 0 24px rgba(255, 224, 130, 0.22);
-  }
-  .analog-wrap.style-minimal-ring {
-    border: 4px solid rgba(255, 255, 255, 0.48);
-    background: transparent;
-  }
-  .analog-wrap .dial-mark {
-    position: absolute;
-    font-size: 11px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.88);
-  }
-  .dial-mark.m12 { top: 10px; left: 50%; transform: translateX(-50%); }
-  .dial-mark.m3  { right: 12px; top: 50%; transform: translateY(-50%); }
-  .dial-mark.m6  { bottom: 10px; left: 50%; transform: translateX(-50%); }
-  .dial-mark.m9  { left: 12px; top: 50%; transform: translateY(-50%); }
-  .analog-wrap.style-roman .dial-mark {
-    font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: 15px;
-    color: #ffe082;
-  }
-</style>
-
-<script>
-  (function () {
-    const addon = {
-      glassBlur: 26,
-      clockScale: 1,
-      showSeconds: true,
-      clockStyle: "analog-roman" // default extra analog style if toggled
-    };
-
-    const stage = document.getElementById("stage");
-    const centerCard = document.getElementById("centerCard");
-    const greetingEl = document.getElementById("greetingText");
-    const tabContent = document.getElementById("tabContent");
-
-    // 1. Auto Greeting WITHOUT "Jay Karotra"
-    function autoGreetingNoName() {
-      const h = new Date().getHours();
-      if (h >= 5 && h < 12) return "Good morning.";
-      if (h >= 12 && h < 17) return "Good afternoon.";
-      if (h >= 17 && h < 21) return "Good evening.";
-      return "Good night.";
-    }
-
-    function forceCleanGreeting() {
-      if (greetingEl) greetingEl.textContent = autoGreetingNoName();
-    }
-    forceCleanGreeting();
-    setInterval(forceCleanGreeting, 1000);
-
-    // 2. Inject Liquid Progress Bar into center stage if not already present
-    let progressWrap = document.getElementById("liquidProgressWrap");
-    if (!progressWrap && stage) {
-      progressWrap = document.createElement("div");
-      progressWrap.id = "liquidProgressWrap";
-      progressWrap.className = "liquid-progress-wrap";
-      progressWrap.innerHTML = '<div class="liquid-progress-fill" id="liquidProgressFill"></div>';
-      stage.appendChild(progressWrap);
-    }
-    const progressFill = document.getElementById("liquidProgressFill");
-
-    // 3. Apply Blur & Scale to Liquid Glass Card
-    function applyGlassVars() {
-      if (!centerCard) return;
-      centerCard.style.backdropFilter = `blur(${addon.glassBlur}px) saturate(185%) contrast(1.06)`;
-      centerCard.style.webkitBackdropFilter = `blur(${addon.glassBlur}px) saturate(185%) contrast(1.06)`;
-      centerCard.style.transform = `scale(${addon.clockScale})`;
-    }
-    applyGlassVars();
-
-    // 4. Sync Liquid Progress Bar whenever a timer is active on centerCard
-    let initialTimerSecs = null;
-    function parseMMSS(txt) {
-      const m = (txt || "").trim().match(/^(\d{1,3}):(\d{2})$/);
-      if (!m) return null;
-      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-    }
-
-    setInterval(() => {
-      if (!centerCard || !progressWrap || !progressFill) return;
-      const isTimerActive = !!centerCard.querySelector(".timer-actions");
-      if (isTimerActive) {
-        const timeEl = centerCard.querySelector(".time-main");
-        const secs = timeEl ? parseMMSS(timeEl.textContent) : null;
-        if (secs !== null) {
-          if (initialTimerSecs === null || secs > initialTimerSecs) {
-            initialTimerSecs = secs;
-          }
-          const pct = initialTimerSecs > 0 ? Math.max(0, (secs / initialTimerSecs) * 100) : 0;
-          progressFill.style.width = `${pct}%`;
-        }
-        progressWrap.classList.add("is-visible");
-      } else {
-        initialTimerSecs = null;
-        progressWrap.classList.remove("is-visible");
-      }
-    }, 300);
-
-    // 5. Render Extra Stylish Analog Clock inside Center Card on demand
-    function renderExtraAnalog(styleType) {
-      if (!centerCard) return;
-      const now = new Date();
-      const sDeg = now.getSeconds() * 6;
-      const mDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
-      const hDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
-      const extraCls =
-        styleType === "roman" ? "style-roman" :
-        styleType === "ring" ? "style-minimal-ring" : "";
-      const marks = styleType === "roman"
-        ? '<span class="dial-mark m12">XII</span><span class="dial-mark m3">III</span><span class="dial-mark m6">VI</span><span class="dial-mark m9">IX</span>'
-        : '<span class="dial-mark m12">12</span><span class="dial-mark m3">3</span><span class="dial-mark m6">6</span><span class="dial-mark m9">9</span>';
-
-      centerCard.innerHTML = `
-        <div class="analog-wrap ${extraCls}">
-          ${marks}
-          <div class="hand h" style="transform:rotate(${hDeg}deg)"></div>
-          <div class="hand m" style="transform:rotate(${mDeg}deg)"></div>
-          ${addon.showSeconds ? `<div class="hand s" style="transform:rotate(${sDeg}deg)"></div>` : ""}
-          <div class="center-pin"></div>
-        </div>
-      `;
-    }
-
-    let extraAnalogTimer = null;
-    function startExtraAnalog(styleType) {
-      clearInterval(extraAnalogTimer);
-      renderExtraAnalog(styleType);
-      extraAnalogTimer = setInterval(() => renderExtraAnalog(styleType), 1000);
-    }
-
-    // 6. Add Extra Controls inside Side Drawer (without replacing your old code)
-    function injectDrawerControls() {
-      if (!tabContent || tabContent.querySelector("#addonControls")) return;
-      const box = document.createElement("div");
-      box.id = "addonControls";
-      box.style.marginTop = "16px";
-      box.style.paddingTop = "14px";
-      box.style.borderTop = "1px solid rgba(255,255,255,0.2)";
-      box.innerHTML = `
-        <div class="section-label">Extra Stylish Dials</div>
-        <div class="option-list" style="margin-bottom:14px;">
-          <button class="opt-btn" id="pickRomanDial" type="button"><span>Analog Roman Gold</span><span>→</span></button>
-          <button class="opt-btn" id="pickRingDial" type="button"><span>Analog Minimal Ring</span><span>→</span></button>
-        </div>
-
-        <div class="section-label">Liquid Glass Blur (<span id="blurVal">${addon.glassBlur}</span>px)</div>
-        <input class="glass-input" id="addonBlurRange" type="range" min="4" max="44" value="${addon.glassBlur}" style="padding:4px;margin-bottom:12px;" />
-
-        <div class="section-label">Clock Size</div>
-        <input class="glass-input" id="addonScaleRange" type="range" min="0.7" max="1.25" step="0.05" value="${addon.clockScale}" style="padding:4px;margin-bottom:12px;" />
-
-        <button class="opt-btn ${addon.showSeconds ? "is-active" : ""}" id="addonSecToggle" type="button">
-          <span>Seconds Hand (Analog)</span><span>${addon.showSeconds ? "ON" : "OFF"}</span>
-        </button>
-      `;
-      tabContent.appendChild(box);
-
-      box.querySelector("#pickRomanDial").addEventListener("click", () => startExtraAnalog("roman"));
-      box.querySelector("#pickRingDial").addEventListener("click", () => startExtraAnalog("ring"));
-      box.querySelector("#addonBlurRange").addEventListener("input", (e) => {
-        addon.glassBlur = Number(e.target.value);
-        box.querySelector("#blurVal").textContent = addon.glassBlur;
-        applyGlassVars();
-      });
-      box.querySelector("#addonScaleRange").addEventListener("input", (e) => {
-        addon.clockScale = Number(e.target.value);
-        applyGlassVars();
-      });
-      box.querySelector("#addonSecToggle").addEventListener("click", (e) => {
-        addon.showSeconds = !addon.showSeconds;
-        e.currentTarget.classList.toggle("is-active", addon.showSeconds);
-        e.currentTarget.lastElementChild.textContent = addon.showSeconds ? "ON" : "OFF";
-      });
-    }
-
-    // Re-inject smoothly whenever user switches drawer tabs
-    document.addEventListener("click", (e) => {
-      if (e.target.closest(".tab-btn") || e.target.closest("#openDrawerBtn")) {
-        setTimeout(injectDrawerControls, 30);
-      }
-      if (e.target.closest("[data-pick-clock]") || e.target.closest("[data-preset-min]") || e.target.closest("#quickTimerBtn")) {
-        clearInterval(extraAnalogTimer);
-      }
-    });
-  })();
-</script>
-<!-- === END ADD-ON BLOCK === -->
