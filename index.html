@@ -1005,3 +1005,339 @@
   })();
 </script>
 <!-- === END ADD-ON v2 === -->
+<!-- === ADD-ON v3: Fix Selection + 4 Rotating Jacob-Style Dials === -->
+<style>
+  .jc-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .jc-list {
+    display: grid;
+    gap: 8px;
+  }
+  .jc-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    z-index: 5;
+  }
+  .jc-btn.is-active {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.72);
+    font-weight: 600;
+  }
+  .jc-thumb {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+  }
+
+  /* Shared Rotating Dial Stage */
+  .jc-dial {
+    position: relative;
+    width: min(310px, 76vw);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.78), 0 18px 44px rgba(0, 0, 0, 0.5);
+  }
+  .jc-dial.theme-blue {
+    background: radial-gradient(circle at 50% 50%, #1d4ed8 0%, #1e3a8a 62%, #091336 100%);
+    border: 3px solid rgba(191, 219, 254, 0.78);
+  }
+  .jc-dial.theme-bugatti {
+    border-radius: 38px;
+    width: min(290px, 72vw);
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(155deg, #d99b66 0%, #8a532b 45%, #1c1917 100%);
+    border: 3px solid rgba(253, 186, 116, 0.85);
+  }
+  .jc-dial.theme-opal {
+    background:
+      radial-gradient(circle at 28% 25%, rgba(56, 189, 248, 0.7), transparent 45%),
+      radial-gradient(circle at 75% 70%, rgba(52, 211, 153, 0.65), transparent 50%),
+      radial-gradient(circle at 50% 50%, #1e1b4b 0%, #090d16 100%);
+    border: 3px solid rgba(251, 191, 36, 0.82);
+  }
+
+  .jc-spin-cw { animation: jcCW 18s linear infinite; }
+  .jc-spin-ccw { animation: jcCCW 12s linear infinite; }
+  .jc-fast-cw { animation: jcCW 5s linear infinite; }
+
+  .jc-gear-ring {
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.52);
+  }
+  .jc-subdial {
+    position: absolute;
+    width: 34%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    background: rgba(10, 20, 50, 0.78);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .jc-subdial.top-left { top: 14%; left: 12%; }
+  .jc-subdial.bot-right { bottom: 14%; right: 12%; }
+  .jc-tourbillon-cage {
+    position: absolute;
+    top: 16%;
+    right: 12%;
+    width: 30%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 2px solid rgba(226, 232, 240, 0.9);
+    background: repeating-conic-gradient(rgba(255,255,255,0.22) 0 22deg, transparent 22deg 45deg);
+  }
+
+  /* Bugatti V16 moving pistons */
+  .v16-bay {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 11%;
+    height: 36%;
+    border-radius: 18px;
+    background: rgba(9, 12, 11, 0.85);
+    border: 1.5px solid rgba(74, 222, 128, 0.55);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    padding: 10px 8px;
+    align-items: end;
+  }
+  .v16-piston {
+    height: 45%;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #4ade80, #15803d);
+    animation: v16Pump 0.9s ease-in-out infinite alternate;
+  }
+  .v16-piston:nth-child(even) { animation-delay: 0.25s; }
+  .v16-piston:nth-child(3n) { animation-delay: 0.5s; }
+
+  /* Astronomia orbital arm */
+  .astronomia-arm {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+  }
+  .astronomia-bar {
+    position: absolute;
+    top: 50%;
+    left: 4%;
+    right: 4%;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444, #fde68a, #f59e0b);
+  }
+  .astronomia-globe {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #e0f2fe, #0284c7 65%, #0f172a);
+    box-shadow: 0 0 18px rgba(125, 211, 252, 0.75);
+  }
+
+  .jc-hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .jc-hand.h { width: 5px; height: 74px; margin-left: -2.5px; background: #fff; }
+  .jc-hand.m { width: 3.5px; height: 104px; margin-left: -1.75px; background: #fde68a; }
+  .jc-hand.s { width: 2px; height: 120px; margin-left: -1px; background: #fb7185; }
+  .jc-pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: #fde68a;
+  }
+  .jc-readout {
+    margin-top: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+  }
+
+  @keyframes jcCW { to { transform: rotate(360deg); } }
+  @keyframes jcCCW { to { transform: rotate(-360deg); } }
+  @keyframes v16Pump { from { height: 26%; } to { height: 94%; } }
+</style>
+
+<script>
+  (function () {
+    const MODELS = [
+      { id: "jc-blue", name: "Jacob Blue Tourbillon", badge: "Gear + Cage", theme: "theme-blue" },
+      { id: "jc-bugatti", name: "Bugatti V16 Engine", badge: "16 Pistons", theme: "theme-bugatti" },
+      { id: "jc-astronomia", name: "Astronomia 4-Axis", badge: "Orbit + Globe", theme: "theme-opal" },
+      { id: "jc-opal-wrist", name: "Opal Sapphire Wrist", badge: "Dual Rotor", theme: "theme-opal" }
+    ];
+
+    const centerCard = document.getElementById("centerCard");
+    const tabContent = document.getElementById("tabContent");
+    if (!centerCard || !tabContent) return;
+
+    let currentModel = null;
+    let rafId = null;
+
+    function stopLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function renderModel(modelId) {
+      const m = MODELS.find((x) => x.id === modelId);
+      if (!m) return;
+      stopLoop();
+      currentModel = m.id;
+      localStorage.setItem("jc_active_model", m.id);
+
+      const pistons = Array.from({ length: 16 }, () => `<div class="v16-piston"></div>`).join("");
+
+      centerCard.innerHTML = `
+        <div class="jc-dial ${m.theme}">
+          <div class="jc-gear-ring jc-spin-cw"></div>
+          ${m.id === "jc-blue" ? `
+            <div class="jc-subdial top-left jc-spin-ccw">12·6·3</div>
+            <div class="jc-tourbillon-cage jc-fast-cw"></div>
+            <div class="jc-subdial bot-right jc-spin-cw">60s</div>
+          ` : ""}
+          ${m.id === "jc-bugatti" ? `
+            <div class="jc-subdial top-left jc-spin-cw">RPM</div>
+            <div class="jc-subdial top-right jc-spin-ccw" style="right:12%;left:auto;">PWR</div>
+            <div class="v16-bay">${pistons}</div>
+          ` : ""}
+          ${m.id === "jc-astronomia" || m.id === "jc-opal-wrist" ? `
+            <div class="astronomia-arm jc-spin-cw">
+              <div class="astronomia-bar"></div>
+              <div class="astronomia-globe jc-spin-ccw"></div>
+            </div>
+            <div class="jc-tourbillon-cage jc-fast-cw"></div>
+          ` : ""}
+          <div class="jc-hand h" id="jcH"></div>
+          <div class="jc-hand m" id="jcM"></div>
+          <div class="jc-hand s" id="jcS"></div>
+          <div class="jc-pin"></div>
+        </div>
+        <div class="jc-readout" id="jcTime">${m.name.toUpperCase()} · --:--:--</div>
+      `;
+
+      const hEl = document.getElementById("jcH");
+      const mEl = document.getElementById("jcM");
+      const sEl = document.getElementById("jcS");
+      const tEl = document.getElementById("jcTime");
+
+      const tick = () => {
+        if (currentModel !== m.id) return;
+        const now = new Date();
+        const s = now.getSeconds() + now.getMilliseconds() / 1000;
+        const min = now.getMinutes() + s / 60;
+        const hr = (now.getHours() % 12) + min / 60;
+        if (hEl) hEl.style.transform = `rotate(${hr * 30}deg)`;
+        if (mEl) mEl.style.transform = `rotate(${min * 6}deg)`;
+        if (sEl) sEl.style.transform = `rotate(${s * 6}deg)`;
+        if (tEl) {
+          tEl.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+      tick();
+      paintActiveButtons();
+    }
+
+    function paintActiveButtons() {
+      document.querySelectorAll("[data-jc-model]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.jcModel === currentModel);
+      });
+    }
+
+    function mountSection() {
+      const activeTab = document.querySelector(".tab-btn.is-active")?.dataset.tab;
+      if (activeTab !== "clocks" || tabContent.querySelector("#jcSection")) return;
+
+      const sec = document.createElement("div");
+      sec.id = "jcSection";
+      sec.className = "jc-section";
+      sec.innerHTML = `
+        <div class="section-label">Jacob &amp; Co. Rotating Editions</div>
+        <div class="jc-list">
+          ${MODELS.map((m) => `
+            <button class="jc-btn ${currentModel === m.id ? "is-active" : ""}" data-jc-model="${m.id}" type="button">
+              <span class="jc-thumb" style="background:${m.id === "jc-blue" ? "#1e3a8a" : m.id === "jc-bugatti" ? "#7c2d12" : "#0f172a"};">
+                <svg width="26" height="26" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="10" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="4 2"/>
+                  <circle cx="13" cy="13" r="3" fill="#7dd3fc"/>
+                </svg>
+              </span>
+              <span style="flex:1;">${m.name}</span>
+              <span style="font-size:10px;opacity:.8;">${m.badge}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      tabContent.appendChild(sec);
+    }
+
+    // Capture phase ensures click fires reliably even if outer handlers re-render
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-jc-model]");
+      if (btn) {
+        e.stopPropagation();
+        renderModel(btn.dataset.jcModel);
+        return;
+      }
+
+      if (e.target.closest("[data-pick-clock], [data-addon-clock], [data-preset-min], #quickTimerBtn, #stopFocusBtn")) {
+        stopLoop();
+        currentModel = null;
+        localStorage.removeItem("jc_active_model");
+        paintActiveButtons();
+      }
+
+      if (e.target.closest(".tab-btn, #openDrawerBtn, #quickSoundBtn")) {
+        setTimeout(mountSection, 50);
+      }
+    }, true);
+
+    const saved = localStorage.getItem("jc_active_model");
+    if (saved && MODELS.some((m) => m.id === saved)) {
+      renderModel(saved);
+    }
+    setTimeout(mountSection, 120);
+  })();
+</script>
+<!-- === END ADD-ON v3 === -->
