@@ -920,5 +920,223 @@ Controls (Play/Pause, Skip -10s / +10s, Speed 0.5x–2x, Volume + Mute, Loop, Au
   </script>
 </body>
 </html>
+<!-- === ADD-ON v5: Touch Side Glass + Clean Fullscreen + Keys === -->
+<style id="qdTouchFixStyle">
+  /* Hide scattered bottom dock so options live on the side */
+  .bottom-dock {
+    display: none !important;
+  }
 
-इसे GitHub में index.html की जगह पूरा पेस्ट करके Ctrl + Shift + R से रिफ्रेश करें — ऊपर बाएँ Open Movie बटन अलग से मिलेगा और वीडियो खुलते ही नीचे Netflix/VLC स्टाइल Liquid Glass HUD आ जाएगा।
+  /* Clean fullscreen without bottom black bar */
+  html:fullscreen,
+  body:fullscreen,
+  :fullscreen .stage,
+  :fullscreen .wallpaper {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background-color: #0d1318 !important;
+  }
+  :fullscreen .cinema-box,
+  :fullscreen .center-card.is-cinema {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #000 !important;
+  }
+  :fullscreen .cinema-video {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+
+  /* Single Liquid Glass Side Action Rail (appears on screen touch/click) */
+  .qd-side-rail {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    transform: translate(calc(100% + 24px), -50%);
+    z-index: 65;
+    width: 210px;
+    padding: 14px;
+    border-radius: 24px;
+    display: grid;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(26px) saturate(185%) contrast(1.06);
+    -webkit-backdrop-filter: blur(26px) saturate(185%) contrast(1.06);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 20px 50px rgba(0, 0, 0, 0.4);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .qd-side-rail.is-visible {
+    transform: translate(0, -50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .qd-rail-title {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 2px;
+  }
+  .qd-rail-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .qd-rail-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+</style>
+
+<aside class="qd-side-rail" id="qdSideRail" aria-label="Quick Glass Controls">
+  <div class="qd-rail-title">Quick Glass</div>
+  <button class="qd-rail-btn" id="qdRailFull" type="button"><span>Fullscreen (F)</span><span>⛶</span></button>
+  <button class="qd-rail-btn" id="qdRailBack" type="button"><span>Back 10s (←)</span><span>-10s</span></button>
+  <button class="qd-rail-btn" id="qdRailFwd" type="button"><span>Skip 10s (→)</span><span>+10s</span></button>
+  <button class="qd-rail-btn" id="qdRailPlay" type="button"><span>Play / Pause</span><span>⏯</span></button>
+  <button class="qd-rail-btn" id="qdRailTimer" type="button"><span>Pomodoro</span><span>⏱</span></button>
+  <button class="qd-rail-btn" id="qdRailSound" type="button"><span>2m Sound</span><span>🌧</span></button>
+  <button class="qd-rail-btn" id="qdRailMovie" type="button"><span>Open Movie</span><span>🎬</span></button>
+  <button class="qd-rail-btn" id="qdRailDrawer" type="button"><span>All Styles</span><span>☰</span></button>
+</aside>
+
+<script>
+  (function () {
+    const rail = document.getElementById("qdSideRail");
+    if (!rail) return;
+
+    let hideTimer = null;
+
+    function showRail() {
+      rail.classList.add("is-visible");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => rail.classList.remove("is-visible"), 4500);
+    }
+
+    function hideRail() {
+      rail.classList.remove("is-visible");
+      clearTimeout(hideTimer);
+    }
+
+    function toggleCleanFullscreen() {
+      const target = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
+        else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function getVideo() {
+      return document.getElementById("cinemaVideo") || document.querySelector("video");
+    }
+
+    function skipVideo(delta) {
+      const vid = getVideo();
+      if (!vid) return;
+      const dur = Number.isFinite(vid.duration) ? vid.duration : vid.currentTime + Math.abs(delta);
+      vid.currentTime = Math.max(0, Math.min(dur, vid.currentTime + delta));
+    }
+
+    function togglePlay() {
+      const vid = getVideo();
+      if (vid) {
+        if (vid.paused) vid.play().catch(() => {});
+        else vid.pause();
+        return;
+      }
+      const tBtn = document.getElementById("stageToggleTimer");
+      if (tBtn) tBtn.click();
+    }
+
+    function toggleMute() {
+      const vid = getVideo();
+      if (vid) vid.muted = !vid.muted;
+    }
+
+    // Touch / click anywhere on screen reveals the single liquid glass side rail
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("#qdSideRail, #sideDrawer, input, select, textarea")) return;
+      showRail();
+    });
+
+    // Rail buttons
+    document.getElementById("qdRailFull").addEventListener("click", () => { toggleCleanFullscreen(); showRail(); });
+    document.getElementById("qdRailBack").addEventListener("click", () => { skipVideo(-10); showRail(); });
+    document.getElementById("qdRailFwd").addEventListener("click", () => { skipVideo(10); showRail(); });
+    document.getElementById("qdRailPlay").addEventListener("click", () => { togglePlay(); showRail(); });
+    document.getElementById("qdRailTimer").addEventListener("click", () => {
+      document.getElementById("quickTimerBtn")?.click();
+      showRail();
+    });
+    document.getElementById("qdRailSound").addEventListener("click", () => {
+      hideRail();
+      document.getElementById("quickSoundBtn")?.click();
+    });
+    document.getElementById("qdRailMovie").addEventListener("click", () => {
+      hideRail();
+      document.getElementById("mainOpenMovieBtn")?.click();
+    });
+    document.getElementById("qdRailDrawer").addEventListener("click", () => {
+      hideRail();
+      document.getElementById("openDrawerBtn")?.click();
+    });
+
+    // Keyboard shortcuts (F, Arrows, J/K/L, Space, M, Esc)
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+
+      const k = e.key.toLowerCase();
+      if (k === "f") {
+        e.preventDefault();
+        toggleCleanFullscreen();
+      } else if (e.key === "ArrowRight" || k === "l") {
+        e.preventDefault();
+        skipVideo(10);
+        showRail();
+      } else if (e.key === "ArrowLeft" || k === "j") {
+        e.preventDefault();
+        skipVideo(-10);
+        showRail();
+      } else if (e.key === " " || k === "k") {
+        if (getVideo()) {
+          e.preventDefault();
+          togglePlay();
+          showRail();
+        }
+      } else if (k === "m") {
+        e.preventDefault();
+        toggleMute();
+      } else if (e.key === "escape") {
+        hideRail();
+      }
+    });
+  })();
+</script>
+<!-- === END ADD-ON v5 === -->
+
