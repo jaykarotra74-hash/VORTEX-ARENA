@@ -1139,4 +1139,592 @@ Controls (Play/Pause, Skip -10s / +10s, Speed 0.5x–2x, Volume + Mute, Loop, Au
   })();
 </script>
 <!-- === END ADD-ON v5 === -->
+<!-- === ADD-ON v6: Fullscreen-Safe VLC Liquid Glass HUD + 3-Dot Side Menu === -->
+<style id="qdVlcGlassStyle">
+  /* Hide old HUD & rail when cinema/fullscreen is active */
+  .center-card.is-cinema .cinema-hud,
+  #qdSideRail {
+    display: none !important;
+  }
 
+  .qd-vlc-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: min(64vh, 520px);
+    background: #000;
+    border-radius: 22px;
+    overflow: hidden;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  :fullscreen .qd-vlc-shell,
+  :-webkit-full-screen .qd-vlc-shell {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+  }
+
+  .qd-vlc-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #000;
+  }
+  .qd-vlc-video.fit-cover { object-fit: cover; }
+  .qd-vlc-video.fit-fill { object-fit: fill; }
+
+  /* Top Liquid Glass Bar (like screenshot) */
+  .qd-vlc-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .qd-vlc-shell.is-hud-open .qd-vlc-top,
+  .qd-vlc-shell.is-hud-open .qd-vlc-bottom {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .qd-vlc-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 65%;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  .qd-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    cursor: pointer;
+  }
+  .qd-icon-btn.is-active {
+    background: rgba(255, 255, 255, 0.34);
+    border-color: #fff;
+  }
+
+  /* Bottom Liquid Glass VLC Bar */
+  .qd-vlc-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    padding: 14px 16px 16px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.35), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .qd-vlc-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .qd-vlc-seek {
+    width: 100%;
+    height: 5px;
+    accent-color: #ff9800;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .qd-vlc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .qd-play-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    cursor: pointer;
+  }
+
+  /* Right-Side 3-Dot Liquid Glass Menu (VLC Style) */
+  .qd-three-menu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(310px, 76vw);
+    z-index: 40;
+    padding: 16px 14px;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(15, 19, 26, 0.72);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: -16px 0 44px rgba(0, 0, 0, 0.55);
+  }
+  .qd-three-menu.is-open {
+    display: flex;
+  }
+  .qd-menu-item {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .qd-menu-item:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .qd-menu-ico {
+    width: 24px;
+    text-align: center;
+    font-size: 16px;
+    flex: 0 0 24px;
+  }
+
+  /* Lock Overlay */
+  .qd-lock-chip {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 9999;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(18px);
+    color: #fff;
+    font-size: 13px;
+    display: none;
+    cursor: pointer;
+  }
+  .qd-lock-chip.is-locked {
+    display: block;
+  }
+
+  /* Toast & Modal inside Fullscreen */
+  .qd-toast {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(14px);
+    display: none;
+  }
+  .qd-toast.is-show { display: block; }
+
+  .qd-sub-panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 55;
+    width: min(340px, 86vw);
+    padding: 16px;
+    border-radius: 20px;
+    background: rgba(16, 20, 28, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(24px);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .qd-sub-panel.is-open { display: flex; }
+  .qd-sub-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qd-chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .qd-chip.is-active { background: rgba(255, 152, 0, 0.75); border-color: #ffd180; }
+</style>
+
+<button class="qd-lock-chip" id="qdUnlockBtn" type="button">🔒 Tap to Unlock</button>
+
+<script>
+  (function () {
+    const centerCard = document.getElementById("centerCard");
+    if (!centerCard) return;
+
+    let locked = false;
+    let abStart = null;
+    let abEnd = null;
+    let bookmarks = [];
+    let sleepTimerId = null;
+    let hudHideId = null;
+    let audioCtx = null;
+    let eqFilters = null;
+
+    function fmt(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const s = Math.floor(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function showToast(shell, msg) {
+      const t = shell.querySelector(".qd-toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("is-show");
+      clearTimeout(t._id);
+      t._id = setTimeout(() => t.classList.remove("is-show"), 1800);
+    }
+
+    function ensureEq(video) {
+      if (audioCtx) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const src = audioCtx.createMediaElementSource(video);
+        const low = audioCtx.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 180;
+        const mid = audioCtx.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 1000;
+        const high = audioCtx.createBiquadFilter(); high.type = "highshelf"; high.frequency.value = 4500;
+        src.connect(low); low.connect(mid); mid.connect(high); high.connect(audioCtx.destination);
+        eqFilters = { low, mid, high };
+      } catch (_) {}
+    }
+
+    function toggleFullscreenTarget(shell) {
+      const doc = document;
+      const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+      if (!isFs) {
+        const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+        if (req) req.call(shell).catch(() => {});
+      } else {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (exit) exit.call(doc).catch(() => {});
+      }
+    }
+
+    function upgradeCinemaPlayer() {
+      const oldBox = centerCard.querySelector(".cinema-box");
+      const oldVideo = centerCard.querySelector("#cinemaVideo");
+      if (!oldBox || !oldVideo || centerCard.querySelector(".qd-vlc-shell")) return;
+
+      const src = oldVideo.currentSrc || oldVideo.src || "";
+      const title = centerCard.querySelector(".cinema-title")?.textContent || "Video";
+
+      const shell = document.createElement("div");
+      shell.className = "qd-vlc-shell is-hud-open";
+      shell.innerHTML = `
+        <video class="qd-vlc-video" id="qdVlcVideo" src="${src}" autoplay playsinline></video>
+        <div class="qd-toast"></div>
+
+        <div class="qd-vlc-top">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button class="qd-icon-btn" data-act="pip" title="Pop-Up / PiP" type="button">⧉</button>
+            <button class="qd-icon-btn" data-act="fit" title="Aspect Ratio" type="button">▭</button>
+            <span class="qd-vlc-title">${title}</span>
+          </div>
+          <button class="qd-icon-btn" data-act="close" title="Close" type="button">✕</button>
+        </div>
+
+        <div class="qd-vlc-bottom">
+          <div class="qd-vlc-time-row">
+            <span id="qdCur">0:00</span>
+            <span id="qdDur">0:00</span>
+          </div>
+          <input class="qd-vlc-seek" id="qdSeek" type="range" min="0" max="1000" value="0" />
+          <div class="qd-vlc-controls">
+            <button class="qd-icon-btn" data-act="sub" title="Subtitles" type="button">💬</button>
+            <button class="qd-icon-btn" data-act="repeat" title="Repeat" type="button">🔁</button>
+            <button class="qd-play-circle" data-act="play" title="Play/Pause" type="button">❚❚</button>
+            <button class="qd-icon-btn" data-act="fs" title="Fullscreen (F)" type="button">⛶</button>
+            <button class="qd-icon-btn" data-act="menu" title="More Options" type="button">⋯</button>
+          </div>
+        </div>
+
+        <aside class="qd-three-menu" id="qdThreeMenu">
+          <button class="qd-menu-item" data-m="lock" type="button"><span class="qd-menu-ico">🔒</span><span>Lock</span></button>
+          <button class="qd-menu-item" data-m="sleep" type="button"><span class="qd-menu-ico">💤</span><span>Sleep timer</span></button>
+          <button class="qd-menu-item" data-m="speed" type="button"><span class="qd-menu-ico">◔</span><span>Playback speed</span></button>
+          <button class="qd-menu-item" data-m="jump" type="button"><span class="qd-menu-ico">↷</span><span>Jump to Time</span></button>
+          <button class="qd-menu-item" data-m="eq" type="button"><span class="qd-menu-ico">🎚</span><span>Equalizer</span></button>
+          <button class="qd-menu-item" data-m="audio" type="button"><span class="qd-menu-ico">🎵</span><span>Play as audio</span></button>
+          <button class="qd-menu-item" data-m="pip" type="button"><span class="qd-menu-ico">⧉</span><span>Pop-Up player</span></button>
+          <button class="qd-menu-item" data-m="repeat" type="button"><span class="qd-menu-ico">🔁</span><span>Repeat mode</span></button>
+          <button class="qd-menu-item" data-m="info" type="button"><span class="qd-menu-ico">ⓘ</span><span>Video information</span></button>
+          <button class="qd-menu-item" data-m="bookmark" type="button"><span class="qd-menu-ico">🔖</span><span>Bookmarks</span></button>
+          <button class="qd-menu-item" data-m="ab" type="button"><span class="qd-menu-ico">⇄</span><span>A-B repeat</span></button>
+          <button class="qd-menu-item" data-m="playlist" type="button"><span class="qd-menu-ico">☰+</span><span>Save Playlist</span></button>
+          <button class="qd-menu-item" data-m="control" type="button"><span class="qd-menu-ico">⚙</span><span>Control settings</span></button>
+        </aside>
+
+        <div class="qd-sub-panel" id="qdSubPanel"></div>
+      `;
+
+      oldBox.replaceWith(shell);
+      const hud = centerCard.querySelector(".cinema-hud");
+      if (hud) hud.remove();
+
+      const video = shell.querySelector("#qdVlcVideo");
+      const menu = shell.querySelector("#qdThreeMenu");
+      const panel = shell.querySelector("#qdSubPanel");
+      const seek = shell.querySelector("#qdSeek");
+      const curEl = shell.querySelector("#qdCur");
+      const durEl = shell.querySelector("#qdDur");
+      const playBtn = shell.querySelector('[data-act="play"]');
+
+      function bumpHud() {
+        if (locked) return;
+        shell.classList.add("is-hud-open");
+        clearTimeout(hudHideId);
+        hudHideId = setTimeout(() => {
+          if (!menu.classList.contains("is-open") && !panel.classList.contains("is-open")) {
+            shell.classList.remove("is-hud-open");
+          }
+        }, 4200);
+      }
+
+      shell.addEventListener("pointerdown", (e) => {
+        if (locked) return;
+        if (e.target.closest(".qd-three-menu, .qd-sub-panel, .qd-vlc-top, .qd-vlc-bottom")) return;
+        if (menu.classList.contains("is-open")) {
+          menu.classList.remove("is-open");
+          bumpHud();
+          return;
+        }
+        if (panel.classList.contains("is-open")) {
+          panel.classList.remove("is-open");
+          return;
+        }
+        shell.classList.toggle("is-hud-open");
+        if (shell.classList.contains("is-hud-open")) bumpHud();
+      });
+
+      video.addEventListener("timeupdate", () => {
+        curEl.textContent = fmt(video.currentTime);
+        if (video.duration) seek.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        if (abStart !== null && abEnd !== null && video.currentTime >= abEnd) {
+          video.currentTime = abStart;
+        }
+      });
+      video.addEventListener("loadedmetadata", () => { durEl.textContent = fmt(video.duration); });
+      video.addEventListener("play", () => { playBtn.textContent = "❚❚"; });
+      video.addEventListener("pause", () => { playBtn.textContent = "▶"; });
+
+      seek.addEventListener("input", () => {
+        if (video.duration) video.currentTime = (Number(seek.value) / 1000) * video.duration;
+        bumpHud();
+      });
+
+      function openSubPanel(html) {
+        panel.innerHTML = html;
+        panel.classList.add("is-open");
+      }
+
+      shell.addEventListener("click", (e) => {
+        const actBtn = e.target.closest("[data-act]");
+        if (actBtn) {
+          const act = actBtn.dataset.act;
+          if (act === "play") { video.paused ? video.play().catch(() => {}) : video.pause(); bumpHud(); }
+          else if (act === "fs") { toggleFullscreenTarget(shell); bumpHud(); }
+          else if (act === "menu") { menu.classList.toggle("is-open"); shell.classList.add("is-hud-open"); }
+          else if (act === "repeat") { video.loop = !video.loop; actBtn.classList.toggle("is-active", video.loop); showToast(shell, video.loop ? "Repeat ON" : "Repeat OFF"); }
+          else if (act === "fit") {
+            const modes = ["fit-contain", "fit-cover", "fit-fill"];
+            const idx = (modes.findIndex((m) => video.classList.contains(m)) + 1) % modes.length;
+            video.classList.remove(...modes); video.classList.add(modes[idx]);
+            showToast(shell, modes[idx].replace("fit-", "").toUpperCase());
+          } else if (act === "pip") {
+            if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+            else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(() => {});
+          } else if (act === "sub") {
+            openSubPanel(`<strong>Subtitles</strong><div style="opacity:.8">Load .vtt / .srt track from device (browser native).</div><button class="qd-chip" id="qdClosePanel" type="button">Close</button>`);
+            panel.querySelector("#qdClosePanel").onclick = () => panel.classList.remove("is-open");
+          } else if (act === "close") {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            document.getElementById("stopFocusBtn")?.click();
+          }
+          return;
+        }
+
+        const mBtn = e.target.closest("[data-m]");
+        if (!mBtn) return;
+        const m = mBtn.dataset.m;
+        menu.classList.remove("is-open");
+
+        if (m === "lock") {
+          locked = true;
+          shell.classList.remove("is-hud-open");
+          document.getElementById("qdUnlockBtn")?.classList.add("is-locked");
+        } else if (m === "sleep") {
+          openSubPanel(`
+            <strong>Sleep Timer</strong>
+            <div class="qd-sub-grid">
+              ${[0, 15, 30, 45, 60].map((min) => `<button class="qd-chip" data-sl="${min}" type="button">${min ? min + "m" : "Off"}</button>`).join("")}
+            </div>
+          `);
+          panel.querySelectorAll("[data-sl]").forEach((b) => b.onclick = () => {
+            clearTimeout(sleepTimerId);
+            const mins = Number(b.dataset.sl);
+            if (mins > 0) {
+              sleepTimerId = setTimeout(() => video.pause(), mins * 60000);
+              showToast(shell, `Sleep timer: ${mins}m`);
+            } else showToast(shell, "Sleep timer OFF");
+            panel.classList.remove("is-open");
+          });
+        } else if (m === "speed") {
+          openSubPanel(`
+            <strong>Playback Speed</strong>
+            <div class="qd-sub-grid">
+              ${[0.5, 0.75, 1, 1.25, 1.5, 2].map((sp) => `<button class="qd-chip ${video.playbackRate === sp ? "is-active" : ""}" data-sp="${sp}" type="button">${sp}x</button>`).join("")}
+            </div>
+          `);
+          panel.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
+            video.playbackRate = Number(b.dataset.sp);
+            showToast(shell, `Playing at ${video.playbackRate}x`);
+            panel.classList.remove("is-open");
+          });
+        } else if (m === "jump") {
+          openSubPanel(`
+            <strong>Jump to Time (seconds)</strong>
+            <input id="qdJumpInp" type="number" min="0" value="${Math.floor(video.currentTime)}" style="padding:8px;border-radius:10px;background:#000;color:#fff;border:1px solid #555;" />
+            <button class="qd-chip" id="qdJumpGo" type="button">Go</button>
+          `);
+          panel.querySelector("#qdJumpGo").onclick = () => {
+            video.currentTime = Number(panel.querySelector("#qdJumpInp").value) || 0;
+            panel.classList.remove("is-open");
+          };
+        } else if (m === "eq") {
+          ensureEq(video);
+          openSubPanel(`
+            <strong>Equalizer (dB)</strong>
+            <label>Bass <input id="eqL" type="range" min="-12" max="12" value="0" /></label>
+            <label>Mid <input id="eqM" type="range" min="-12" max="12" value="0" /></label>
+            <label>Treble <input id="eqH" type="range" min="-12" max="12" value="0" /></label>
+            <button class="qd-chip" id="eqDone" type="button">Done</button>
+          `);
+          if (eqFilters) {
+            panel.querySelector("#eqL").oninput = (ev) => { eqFilters.low.gain.value = Number(ev.target.value); };
+            panel.querySelector("#eqM").oninput = (ev) => { eqFilters.mid.gain.value = Number(ev.target.value); };
+            panel.querySelector("#eqH").oninput = (ev) => { eqFilters.high.gain.value = Number(ev.target.value); };
+          }
+          panel.querySelector("#eqDone").onclick = () => panel.classList.remove("is-open");
+        } else if (m === "audio") {
+          video.style.opacity = video.style.opacity === "0.15" ? "1" : "0.15";
+          showToast(shell, video.style.opacity === "1" ? "Video ON" : "Playing as audio");
+        } else if (m === "pip") {
+          if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+          else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(() => {});
+        } else if (m === "repeat") {
+          video.loop = !video.loop;
+          showToast(shell, video.loop ? "Repeat mode ON" : "Repeat mode OFF");
+        } else if (m === "info") {
+          openSubPanel(`
+            <strong>Video Information</strong>
+            <div>Title: ${title}</div>
+            <div>Resolution: ${video.videoWidth || "?"} × ${video.videoHeight || "?"}</div>
+            <div>Duration: ${fmt(video.duration)}</div>
+            <button class="qd-chip" id="infoClose" type="button">Close</button>
+          `);
+          panel.querySelector("#infoClose").onclick = () => panel.classList.remove("is-open");
+        } else if (m === "bookmark") {
+          bookmarks.push(video.currentTime);
+          openSubPanel(`
+            <strong>Bookmarks</strong>
+            <div class="qd-sub-grid">${bookmarks.map((t) => `<button class="qd-chip" data-bm="${t}" type="button">${fmt(t)}</button>`).join("")}</div>
+            <button class="qd-chip" id="bmClose" type="button">Close</button>
+          `);
+          panel.querySelectorAll("[data-bm]").forEach((b) => b.onclick = () => { video.currentTime = Number(b.dataset.bm); panel.classList.remove("is-open"); });
+          panel.querySelector("#bmClose").onclick = () => panel.classList.remove("is-open");
+        } else if (m === "ab") {
+          if (abStart === null) { abStart = video.currentTime; showToast(shell, `A set: ${fmt(abStart)}`); }
+          else if (abEnd === null) { abEnd = video.currentTime; showToast(shell, `A-B repeat: ${fmt(abStart)} - ${fmt(abEnd)}`); }
+          else { abStart = null; abEnd = null; showToast(shell, "A-B repeat cleared"); }
+        } else if (m === "playlist") {
+          const list = JSON.parse(localStorage.getItem("qd_vlc_playlist") || "[]");
+          list.push({ title, savedAt: new Date().toISOString() });
+          localStorage.setItem("qd_vlc_playlist", JSON.stringify(list.slice(-30)));
+          showToast(shell, `Saved to playlist (${list.length})`);
+        } else if (m === "control") {
+          openSubPanel(`
+            <strong>Control Settings</strong>
+            <div>F = Fullscreen · ←/→ = ±10s · Space = Play/Pause · M = Mute</div>
+            <button class="qd-chip" id="csClose" type="button">Close</button>
+          `);
+          panel.querySelector("#csClose").onclick = () => panel.classList.remove("is-open");
+        }
+      });
+
+      bumpHud();
+    }
+
+    document.getElementById("qdUnlockBtn")?.addEventListener("click", (e) => {
+      locked = false;
+      e.currentTarget.classList.remove("is-locked");
+      centerCard.querySelector(".qd-vlc-shell")?.classList.add("is-hud-open");
+    });
+
+    // Keyboard shortcuts work inside fullscreen too
+    document.addEventListener("keydown", (e) => {
+      if (locked) return;
+      const shell = centerCard.querySelector(".qd-vlc-shell");
+      const video = shell?.querySelector("video");
+      if (!shell || !video) return;
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "select") return;
+      const k = e.key.toLowerCase();
+      if (k === "f") { e.preventDefault(); toggleFullscreenTarget(shell); }
+      else if (e.key === "ArrowRight" || k === "l") { e.preventDefault(); video.currentTime = Math.min(video.duration || 1e9, video.currentTime + 10); }
+      else if (e.key === "ArrowLeft" || k === "j") { e.preventDefault(); video.currentTime = Math.max(0, video.currentTime - 10); }
+      else if (e.key === " " || k === "k") { e.preventDefault(); video.paused ? video.play().catch(() => {}) : video.pause(); }
+      else if (k === "m") { e.preventDefault(); video.muted = !video.muted; }
+    });
+
+    const obs = new MutationObserver(() => upgradeCinemaPlayer());
+    obs.observe(centerCard, { childList: true, subtree: true });
+    upgradeCinemaPlayer();
+  })();
+</script>
+<!-- === END ADD-ON v6 === -->
