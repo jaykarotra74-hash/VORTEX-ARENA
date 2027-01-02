@@ -1341,3 +1341,174 @@
   })();
 </script>
 <!-- === END ADD-ON v3 === -->
+<!-- === ADD-ON v4: Side Drawer Local Movie / Video Player === -->
+<style>
+  .vid-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    display: grid;
+    gap: 8px;
+  }
+  .vid-pick-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .vid-pick-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .vid-meta {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.8);
+    word-break: break-all;
+  }
+  .vid-center-wrap {
+    width: min(860px, 92vw);
+    display: grid;
+    gap: 10px;
+  }
+  .vid-player {
+    width: 100%;
+    max-height: 66vh;
+    border-radius: 22px;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .vid-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .vid-bar-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+</style>
+
+<script>
+  (function () {
+    const centerCard = document.getElementById("centerCard");
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const tabContent = document.getElementById("tabContent");
+    if (!centerCard || !sideDrawer || !tabContent) return;
+
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "video/*,.mkv,.mp4,.webm,.mov";
+    fileInput.style.display = "none";
+    document.body.appendChild(fileInput);
+
+    let currentUrl = null;
+    let currentName = null;
+    let videoActive = false;
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("is-open");
+      if (drawerBackdrop) drawerBackdrop.classList.remove("is-open");
+    }
+
+    function exitVideoMode() {
+      videoActive = false;
+      const vid = centerCard.querySelector("video");
+      if (vid) vid.pause();
+      const backBtn = document.querySelector('[data-pick-clock="default"]') || document.querySelector("[data-pick-clock]");
+      if (backBtn) backBtn.click();
+    }
+
+    function playVideoFile(file) {
+      if (!file) return;
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(file);
+      currentName = file.name;
+      videoActive = true;
+
+      centerCard.innerHTML = `
+        <div class="vid-center-wrap">
+          <video class="vid-player" id="qdLocalVideo" src="${currentUrl}" controls autoplay playsinline></video>
+          <div class="vid-bar liquid">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw;">${currentName}</span>
+            <div class="vid-bar-btns">
+              <button class="pill-btn liquid" id="qdChangeVideo" type="button">Change</button>
+              <button class="pill-btn liquid" id="qdFitScreen" type="button">Fullscreen</button>
+              <button class="pill-btn liquid" id="qdExitVideo" type="button">Clock</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const vid = document.getElementById("qdLocalVideo");
+      document.getElementById("qdChangeVideo").addEventListener("click", () => fileInput.click());
+      document.getElementById("qdFitScreen").addEventListener("click", () => {
+        if (vid && vid.requestFullscreen) vid.requestFullscreen().catch(() => {});
+      });
+      document.getElementById("qdExitVideo").addEventListener("click", exitVideoMode);
+
+      mountVideoSection();
+      closeDrawer();
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) playVideoFile(f);
+      fileInput.value = "";
+    });
+
+    function mountVideoSection() {
+      if (tabContent.querySelector("#qdVideoSection")) {
+        const meta = tabContent.querySelector("#qdVideoMeta");
+        if (meta) meta.textContent = currentName ? `Loaded: ${currentName}` : "Pick any movie or video from your device.";
+        return;
+      }
+      const sec = document.createElement("div");
+      sec.id = "qdVideoSection";
+      sec.className = "vid-section";
+      sec.innerHTML = `
+        <div class="section-label">Movie &amp; Video Files</div>
+        <button class="vid-pick-btn" id="qdOpenFilesBtn" type="button">
+          <span>🎬 Select Movie / Video</span>
+          <span>Browse →</span>
+        </button>
+        <div class="vid-meta" id="qdVideoMeta">${currentName ? `Loaded: ${currentName}` : "Pick any movie or video from your device."}</div>
+        ${videoActive ? `<button class="vid-pick-btn" id="qdBackToClockBtn" type="button"><span>Back to Clock</span><span>✕</span></button>` : ""}
+      `;
+      tabContent.appendChild(sec);
+
+      sec.querySelector("#qdOpenFilesBtn").addEventListener("click", () => fileInput.click());
+      const backBtn = sec.querySelector("#qdBackToClockBtn");
+      if (backBtn) backBtn.addEventListener("click", () => { exitVideoMode(); closeDrawer(); });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-pick-clock], [data-addon-clock], [data-jc-model], [data-preset-min], #quickTimerBtn, #stopFocusBtn")) {
+        videoActive = false;
+        const vid = centerCard.querySelector("video");
+        if (vid) vid.pause();
+      }
+      if (e.target.closest(".tab-btn, #openDrawerBtn, #quickSoundBtn")) {
+        setTimeout(mountVideoSection, 60);
+      }
+    }, true);
+
+    setTimeout(mountVideoSection, 140);
+  })();
+</script>
+<!-- === END ADD-ON v4 === -->
