@@ -1,9 +1,10 @@
+Controls (Play/Pause, Skip -10s / +10s, Speed 0.5x–2x, Volume + Mute, Loop, Audio/Subtitles track info जहाँ ब्राउज़र सपोर्ट करे, Frame/Aspect fit Contain / Cover / Fill, Picture-in-Picture, Fullscreen, और Seek bar)।
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Desk — Liquid Glass Focus</title>
+  <title>Quiet Desk — Liquid Glass Focus & Cinema</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -11,10 +12,10 @@
     :root {
       --glass-bg: rgba(255, 255, 255, 0.14);
       --glass-border: rgba(255, 255, 255, 0.34);
-      --glass-highlight: rgba(255, 255, 255, 0.55);
+      --glass-highlight: rgba(255, 255, 255, 0.56);
       --ink: #ffffff;
       --muted: rgba(255, 255, 255, 0.8);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,7 +26,6 @@
       background: #0d1318;
       -webkit-font-smoothing: antialiased;
     }
-
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; border: 0; background: transparent; }
 
@@ -35,7 +35,7 @@
       background-size: cover;
       background-position: center;
       transform: scale(1.04);
-      transition: background-image 0.6s ease;
+      transition: background-image 0.5s ease;
       z-index: 0;
     }
     .wallpaper::after {
@@ -44,8 +44,8 @@
       inset: 0;
       background:
         radial-gradient(circle at 22% 20%, rgba(255,255,255,0.18), transparent 45%),
-        radial-gradient(circle at 80% 78%, rgba(0,0,0,0.42), transparent 55%),
-        linear-gradient(to bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.34));
+        radial-gradient(circle at 80% 78%, rgba(0,0,0,0.45), transparent 55%),
+        linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.38));
       pointer-events: none;
     }
 
@@ -60,6 +60,7 @@
         var(--shadow);
     }
 
+    /* Top Bar */
     .topbar {
       position: fixed;
       top: 18px;
@@ -69,9 +70,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       pointer-events: none;
     }
     .topbar > * { pointer-events: auto; }
+    .top-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     .pill-btn {
       padding: 9px 16px;
@@ -81,10 +84,12 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition: transform 0.18s ease, background 0.18s ease;
     }
-    .pill-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.22); }
+    .pill-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.24); }
+    .pill-btn.is-active { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.75); }
 
+    /* Center Stage */
     .stage {
       position: relative;
       z-index: 10;
@@ -97,12 +102,17 @@
       padding: 24px;
       text-align: center;
     }
-
     .center-card {
       padding: 34px 44px;
       border-radius: 34px;
       min-width: min(560px, 92vw);
       transition: transform 0.25s ease;
+    }
+    .center-card.is-cinema {
+      padding: 14px;
+      border-radius: 28px;
+      width: min(980px, 95vw);
+      min-width: 0;
     }
 
     .time-main {
@@ -122,6 +132,7 @@
     .style-thin .time-main { font-weight: 200; letter-spacing: 0.02em; }
     .style-compact .time-main { font-size: clamp(46px, 8vw, 84px); border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 10px; }
 
+    /* Analog & Rotating Jacob-Inspired Dials */
     .analog-wrap {
       width: 210px;
       height: 210px;
@@ -133,55 +144,75 @@
       box-shadow: inset 0 0 24px rgba(0,0,0,0.25);
     }
     .analog-wrap.style-roman {
-      border-color: rgba(255, 224, 130, 0.8);
-      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.3) 100%);
+      border-color: rgba(255,224,130,0.82);
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.32) 100%);
     }
-    .analog-wrap.style-minimal-ring {
-      border: 4px solid rgba(255, 255, 255, 0.48);
-      background: transparent;
-    }
-    .dial-mark {
-      position: absolute;
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.88);
-    }
+    .analog-wrap.style-minimal-ring { border: 4px solid rgba(255,255,255,0.5); background: transparent; }
+    .dial-mark { position: absolute; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); }
     .dial-mark.m12 { top: 10px; left: 50%; transform: translateX(-50%); }
-    .dial-mark.m3  { right: 12px; top: 50%; transform: translateY(-50%); }
-    .dial-mark.m6  { bottom: 10px; left: 50%; transform: translateX(-50%); }
-    .dial-mark.m9  { left: 12px; top: 50%; transform: translateY(-50%); }
+    .dial-mark.m3 { right: 12px; top: 50%; transform: translateY(-50%); }
+    .dial-mark.m6 { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .dial-mark.m9 { left: 12px; top: 50%; transform: translateY(-50%); }
     .analog-wrap.style-roman .dial-mark { font-family: "Cormorant Garamond", Georgia, serif; font-size: 15px; color: #ffe082; }
 
-    .hand {
-      position: absolute;
-      bottom: 50%;
-      left: 50%;
-      transform-origin: 50% 100%;
-      border-radius: 999px;
-      background: #fff;
-    }
+    .hand { position: absolute; bottom: 50%; left: 50%; transform-origin: 50% 100%; border-radius: 999px; background: #fff; }
     .hand.h { width: 5px; height: 54px; margin-left: -2.5px; }
     .hand.m { width: 3.5px; height: 76px; margin-left: -1.75px; }
     .hand.s { width: 2px; height: 88px; margin-left: -1px; background: #ff6b6b; }
-    .center-pin {
-      width: 10px; height: 10px; border-radius: 50%; background: #fff;
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    }
+    .center-pin { width: 10px; height: 10px; border-radius: 50%; background: #fff; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 
-    .greeting {
-      margin-top: 14px;
-      font-size: clamp(20px, 2.6vw, 30px);
-      font-weight: 400;
-      text-shadow: 0 2px 18px rgba(0,0,0,0.35);
+    .jc-dial {
+      position: relative;
+      width: min(310px, 76vw);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: inset 0 0 38px rgba(0,0,0,0.78), 0 18px 44px rgba(0,0,0,0.5);
     }
+    .jc-dial.theme-blue { background: radial-gradient(circle at 50% 50%, #1d4ed8 0%, #1e3a8a 62%, #091336 100%); border: 3px solid rgba(191,219,254,0.78); }
+    .jc-dial.theme-bugatti { border-radius: 38px; width: min(290px, 72vw); aspect-ratio: 4 / 5; background: linear-gradient(155deg, #d99b66 0%, #8a532b 45%, #1c1917 100%); border: 3px solid rgba(253,186,116,0.85); }
+    .jc-dial.theme-opal {
+      background:
+        radial-gradient(circle at 28% 25%, rgba(56,189,248,0.7), transparent 45%),
+        radial-gradient(circle at 75% 70%, rgba(52,211,153,0.65), transparent 50%),
+        radial-gradient(circle at 50% 50%, #1e1b4b 0%, #090d16 100%);
+      border: 3px solid rgba(251,191,36,0.82);
+    }
+    .jc-spin-cw { animation: jcCW 18s linear infinite; }
+    .jc-spin-ccw { animation: jcCCW 12s linear infinite; }
+    .jc-fast-cw { animation: jcCW 5s linear infinite; }
+    .jc-gear-ring { position: absolute; inset: 12%; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.52); }
+    .jc-subdial { position: absolute; width: 34%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); background: rgba(10,20,50,0.78); display: grid; place-items: center; font-size: 10px; font-weight: 600; }
+    .jc-subdial.top-left { top: 14%; left: 12%; }
+    .jc-subdial.bot-right { bottom: 14%; right: 12%; }
+    .jc-tourbillon-cage { position: absolute; top: 16%; right: 12%; width: 30%; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid rgba(226,232,240,0.9); background: repeating-conic-gradient(rgba(255,255,255,0.22) 0 22deg, transparent 22deg 45deg); }
+    .v16-bay { position: absolute; left: 12%; right: 12%; bottom: 11%; height: 36%; border-radius: 18px; background: rgba(9,12,11,0.85); border: 1.5px solid rgba(74,222,128,0.55); display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 10px 8px; align-items: end; }
+    .v16-piston { height: 45%; border-radius: 5px; background: linear-gradient(180deg, #4ade80, #15803d); animation: v16Pump 0.9s ease-in-out infinite alternate; }
+    .v16-piston:nth-child(even) { animation-delay: 0.25s; }
+    .v16-piston:nth-child(3n) { animation-delay: 0.5s; }
+    .astronomia-arm { position: absolute; inset: 14%; border-radius: 50%; }
+    .astronomia-bar { position: absolute; top: 50%; left: 4%; right: 4%; height: 12px; margin-top: -6px; border-radius: 999px; background: linear-gradient(90deg, #ef4444, #fde68a, #f59e0b); }
+    .astronomia-globe { position: absolute; top: 6%; left: 50%; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #e0f2fe, #0284c7 65%, #0f172a); box-shadow: 0 0 18px rgba(125,211,252,0.75); }
+    .jc-hand { position: absolute; bottom: 50%; left: 50%; transform-origin: 50% 100%; border-radius: 999px; pointer-events: none; }
+    .jc-hand.h { width: 5px; height: 74px; margin-left: -2.5px; background: #fff; }
+    .jc-hand.m { width: 3.5px; height: 104px; margin-left: -1.75px; background: #fde68a; }
+    .jc-hand.s { width: 2px; height: 120px; margin-left: -1px; background: #fb7185; }
+    .jc-pin { position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fde68a; }
+    .jc-readout { margin-top: 12px; font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: 0.14em; }
+    @keyframes jcCW { to { transform: rotate(360deg); } }
+    @keyframes jcCCW { to { transform: rotate(-360deg); } }
+    @keyframes v16Pump { from { height: 26%; } to { height: 94%; } }
+
+    .greeting { margin-top: 14px; font-size: clamp(20px, 2.6vw, 30px); font-weight: 400; text-shadow: 0 2px 18px rgba(0,0,0,0.35); }
 
     .liquid-progress-wrap {
       width: min(440px, 82vw);
       height: 10px;
       margin: 20px auto 0;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.36);
       overflow: hidden;
       display: none;
     }
@@ -194,14 +225,58 @@
       transition: width 0.5s linear;
     }
 
-    .timer-actions {
-      margin-top: 18px;
-      display: inline-flex;
+    .timer-actions { margin-top: 18px; display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    /* Netflix + VLC Liquid Glass Cinema Player */
+    .cinema-box { position: relative; width: 100%; border-radius: 20px; overflow: hidden; background: #000; }
+    .cinema-video {
+      width: 100%;
+      max-height: 66vh;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .cinema-video.fit-cover { object-fit: cover; }
+    .cinema-video.fit-fill { object-fit: fill; }
+
+    .cinema-hud {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+    .cinema-seek-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+    .cinema-seek { width: 100%; accent-color: #ffffff; cursor: pointer; }
+    .cinema-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      justify-content: center;
     }
+    .cinema-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cinema-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .cinema-btn:hover, .cinema-btn.is-active { background: rgba(255,255,255,0.3); }
+    .cinema-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.38);
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 12px;
+    }
+    .cinema-vol { width: 84px; accent-color: #fff; cursor: pointer; }
+    .cinema-title { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
 
+    /* Bottom Dock */
     .bottom-dock {
       position: fixed;
       left: 20px;
@@ -210,83 +285,45 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
+    /* Side Drawer */
     .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0,0,0,0.28);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.28); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
     .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
-
     .side-drawer {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      bottom: 14px;
-      width: min(380px, calc(100vw - 28px));
-      z-index: 60;
-      border-radius: 28px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-      transform: translateX(calc(100% + 28px));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: fixed; top: 14px; right: 14px; bottom: 14px;
+      width: min(380px, calc(100vw - 28px)); z-index: 60;
+      border-radius: 28px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+      transform: translateX(calc(100% + 28px)); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .side-drawer.is-open { transform: translateX(0); }
-
     .drawer-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      background: rgba(0,0,0,0.24);
-      padding: 4px;
-      border-radius: 14px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: rgba(0,0,0,0.24); padding: 4px; border-radius: 14px; }
     .tab-btn { padding: 7px 4px; border-radius: 10px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
     .tab-btn.is-active { background: rgba(255,255,255,0.24); color: #fff; }
 
     .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 6px; }
     .option-list { display: grid; gap: 8px; }
     .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.09);
-      border: 1px solid rgba(255,255,255,0.16);
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 13px; display: flex; justify-content: space-between; align-items: center;
     }
     .opt-btn.is-active { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.65); font-weight: 600; }
-
     .field-row { display: flex; gap: 8px; align-items: center; }
     .glass-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(0,0,0,0.28);
-      border: 1px solid rgba(255,255,255,0.25);
-      font-size: 13px;
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.25); font-size: 13px;
     }
     .note-box {
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(0,0,0,0.24);
-      border: 1px solid rgba(255,255,255,0.16);
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--muted);
+      padding: 12px; border-radius: 14px; background: rgba(0,0,0,0.24);
+      border: 1px solid rgba(255,255,255,0.16); font-size: 12px; line-height: 1.5; color: var(--muted);
     }
     .note-box a { color: #fff; text-decoration: underline; }
   </style>
@@ -295,7 +332,10 @@
   <div class="wallpaper" id="wallpaper"></div>
 
   <div class="topbar">
-    <button class="pill-btn liquid" id="openDrawerBtn" type="button">☰ Styles &amp; Timer</button>
+    <div class="top-group">
+      <button class="pill-btn liquid" id="openDrawerBtn" type="button">☰ Styles &amp; Timer</button>
+      <button class="pill-btn liquid" id="mainOpenMovieBtn" type="button">🎬 Open Movie</button>
+    </div>
     <button class="pill-btn liquid" id="stopFocusBtn" type="button">Stop focusing</button>
   </div>
 
@@ -311,6 +351,8 @@
     <button class="pill-btn liquid" id="quickTimerBtn" type="button">⏱ Pomodoro</button>
     <button class="pill-btn liquid" id="quickSoundBtn" type="button">🌧 White noise ▾</button>
   </div>
+
+  <input id="movieFileInput" type="file" accept="video/*,.mp4,.webm,.mov,.mkv" style="display:none;" />
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="side-drawer liquid" id="sideDrawer" aria-label="Customization Panel">
@@ -355,6 +397,13 @@
         { id: "analog-ring", name: "Analog Minimal Ring", cls: "style-analog" }
       ];
 
+      const JACOB_MODELS = [
+        { id: "jc-blue", name: "Jacob Blue Tourbillon", badge: "Gear + Cage", theme: "theme-blue" },
+        { id: "jc-bugatti", name: "Bugatti V16 Engine", badge: "16 Pistons", theme: "theme-bugatti" },
+        { id: "jc-astronomia", name: "Astronomia 4-Axis", badge: "Orbit + Globe", theme: "theme-opal" },
+        { id: "jc-opal-wrist", name: "Opal Sapphire Wrist", badge: "Dual Rotor", theme: "theme-opal" }
+      ];
+
       const SOUNDS = [
         { id: "white", name: "White Noise (2m)", freq: 1800, type: "lowpass" },
         { id: "rain", name: "Soft Rain (2m)", freq: 1100, type: "lowpass" },
@@ -364,8 +413,9 @@
       ];
 
       const state = {
-        view: "clock",
+        view: "clock", // "clock" | "timer" | "cinema"
         clockStyle: "default",
+        jacobModel: null,
         tab: "clocks",
         wallpaperId: "valley",
         glassBlur: 26,
@@ -375,10 +425,15 @@
         timerLeft: 25 * 60,
         timerRunning: false,
         activeSound: null,
-        localTrackName: null
+        localTrackName: null,
+        movieUrl: null,
+        movieName: null,
+        movieFit: "contain",
+        movieLoop: false
       };
 
       let timerInterval = null;
+      let rafId = null;
       let audioCtx = null;
       let audioNode = null;
       const localAudio = new Audio();
@@ -390,6 +445,12 @@
       const progressWrap = document.getElementById("liquidProgressWrap");
       const progressFill = document.getElementById("liquidProgressFill");
       const tabContent = document.getElementById("tabContent");
+      const movieFileInput = document.getElementById("movieFileInput");
+
+      function stopRaf() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+      }
 
       function applyWallpaper() {
         const wp = WALLPAPERS.find((w) => w.id === state.wallpaperId) || WALLPAPERS[0];
@@ -412,13 +473,187 @@
         return `${String(h).padStart(2, "0")}:${m} ${ampm}`;
       }
 
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0
+          ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+          : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      function renderCinema() {
+        stopRaf();
+        progressWrap.classList.remove("is-visible");
+        centerCard.classList.add("is-cinema");
+        centerCard.style.transform = "none";
+
+        centerCard.innerHTML = `
+          <div class="cinema-box">
+            <video class="cinema-video fit-${state.movieFit}" id="cinemaVideo" src="${state.movieUrl || ""}" ${state.movieLoop ? "loop" : ""} autoplay playsinline></video>
+          </div>
+          <div class="cinema-hud liquid">
+            <div class="cinema-seek-row">
+              <span id="vidCur">00:00</span>
+              <input class="cinema-seek" id="vidSeek" type="range" min="0" max="1000" value="0" />
+              <span id="vidDur">00:00</span>
+            </div>
+            <div class="cinema-controls">
+              <div class="cinema-group">
+                <button class="cinema-btn" id="vidPlayBtn" type="button">Pause</button>
+                <button class="cinema-btn" id="vidBackBtn" type="button">-10s</button>
+                <button class="cinema-btn" id="vidFwdBtn" type="button">+10s</button>
+                <button class="cinema-btn" id="vidMuteBtn" type="button">Mute</button>
+                <input class="cinema-vol" id="vidVol" type="range" min="0" max="1" step="0.05" value="0.9" />
+              </div>
+              <div class="cinema-group">
+                <span class="cinema-title">${state.movieName || "Local Video"}</span>
+                <select class="cinema-select" id="vidSpeed">
+                  <option value="0.5">0.5x</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                </select>
+                <select class="cinema-select" id="vidFit">
+                  <option value="contain" ${state.movieFit === "contain" ? "selected" : ""}>Fit (VLC)</option>
+                  <option value="cover" ${state.movieFit === "cover" ? "selected" : ""}>Fill Crop</option>
+                  <option value="fill" ${state.movieFit === "fill" ? "selected" : ""}>Stretch</option>
+                </select>
+                <button class="cinema-btn ${state.movieLoop ? "is-active" : ""}" id="vidLoopBtn" type="button">Loop</button>
+                <button class="cinema-btn" id="vidPipBtn" type="button">PiP</button>
+                <button class="cinema-btn" id="vidFullBtn" type="button">Full</button>
+                <button class="cinema-btn" id="vidChangeBtn" type="button">Change</button>
+                <button class="cinema-btn" id="vidExitBtn" type="button">Clock</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const vid = document.getElementById("cinemaVideo");
+        const playBtn = document.getElementById("vidPlayBtn");
+        const seek = document.getElementById("vidSeek");
+        const curEl = document.getElementById("vidCur");
+        const durEl = document.getElementById("vidDur");
+        const muteBtn = document.getElementById("vidMuteBtn");
+        const volEl = document.getElementById("vidVol");
+        const speedEl = document.getElementById("vidSpeed");
+        const fitEl = document.getElementById("vidFit");
+        const loopBtn = document.getElementById("vidLoopBtn");
+
+        playBtn.addEventListener("click", () => {
+          if (vid.paused) { vid.play().catch(() => {}); playBtn.textContent = "Pause"; }
+          else { vid.pause(); playBtn.textContent = "Play"; }
+        });
+        document.getElementById("vidBackBtn").addEventListener("click", () => { vid.currentTime = Math.max(0, vid.currentTime - 10); });
+        document.getElementById("vidFwdBtn").addEventListener("click", () => { vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 10); });
+        muteBtn.addEventListener("click", () => { vid.muted = !vid.muted; muteBtn.textContent = vid.muted ? "Unmute" : "Mute"; });
+        volEl.addEventListener("input", () => { vid.volume = Number(volEl.value); });
+        speedEl.addEventListener("change", () => { vid.playbackRate = Number(speedEl.value); });
+        fitEl.addEventListener("change", () => {
+          state.movieFit = fitEl.value;
+          vid.className = `cinema-video fit-${state.movieFit}`;
+        });
+        loopBtn.addEventListener("click", () => {
+          state.movieLoop = !state.movieLoop;
+          vid.loop = state.movieLoop;
+          loopBtn.classList.toggle("is-active", state.movieLoop);
+        });
+        document.getElementById("vidPipBtn").addEventListener("click", () => {
+          if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+          else if (vid.requestPictureInPicture) vid.requestPictureInPicture().catch(() => {});
+        });
+        document.getElementById("vidFullBtn").addEventListener("click", () => {
+          const box = centerCard.querySelector(".cinema-box");
+          if (box && box.requestFullscreen) box.requestFullscreen().catch(() => {});
+        });
+        document.getElementById("vidChangeBtn").addEventListener("click", () => movieFileInput.click());
+        document.getElementById("vidExitBtn").addEventListener("click", () => {
+          vid.pause();
+          state.view = "clock";
+          renderCenter();
+        });
+
+        vid.addEventListener("loadedmetadata", () => { durEl.textContent = fmtTime(vid.duration); });
+        vid.addEventListener("timeupdate", () => {
+          curEl.textContent = fmtTime(vid.currentTime);
+          if (vid.duration) seek.value = String(Math.round((vid.currentTime / vid.duration) * 1000));
+        });
+        seek.addEventListener("input", () => {
+          if (vid.duration) vid.currentTime = (Number(seek.value) / 1000) * vid.duration;
+        });
+      }
+
+      function renderJacobCenter() {
+        const m = JACOB_MODELS.find((x) => x.id === state.jacobModel) || JACOB_MODELS[0];
+        centerCard.classList.remove("is-cinema");
+        progressWrap.classList.remove("is-visible");
+        const pistons = Array.from({ length: 16 }, () => `<div class="v16-piston"></div>`).join("");
+
+        centerCard.innerHTML = `
+          <div class="jc-dial ${m.theme}">
+            <div class="jc-gear-ring jc-spin-cw"></div>
+            ${m.id === "jc-blue" ? `
+              <div class="jc-subdial top-left jc-spin-ccw">12·6·3</div>
+              <div class="jc-tourbillon-cage jc-fast-cw"></div>
+              <div class="jc-subdial bot-right jc-spin-cw">60s</div>
+            ` : ""}
+            ${m.id === "jc-bugatti" ? `
+              <div class="jc-subdial top-left jc-spin-cw">RPM</div>
+              <div class="jc-subdial top-right jc-spin-ccw" style="right:12%;left:auto;">PWR</div>
+              <div class="v16-bay">${pistons}</div>
+            ` : ""}
+            ${m.id === "jc-astronomia" || m.id === "jc-opal-wrist" ? `
+              <div class="astronomia-arm jc-spin-cw">
+                <div class="astronomia-bar"></div>
+                <div class="astronomia-globe jc-spin-ccw"></div>
+              </div>
+              <div class="jc-tourbillon-cage jc-fast-cw"></div>
+            ` : ""}
+            <div class="jc-hand h" id="jcH"></div>
+            <div class="jc-hand m" id="jcM"></div>
+            <div class="jc-hand s" id="jcS"></div>
+            <div class="jc-pin"></div>
+          </div>
+          <div class="jc-readout" id="jcTime">--:--:--</div>
+        `;
+
+        const hEl = document.getElementById("jcH");
+        const mEl = document.getElementById("jcM");
+        const sEl = document.getElementById("jcS");
+        const tEl = document.getElementById("jcTime");
+
+        const tick = () => {
+          if (state.view !== "clock" || !state.jacobModel) return;
+          const now = new Date();
+          const s = now.getSeconds() + now.getMilliseconds() / 1000;
+          const min = now.getMinutes() + s / 60;
+          const hr = (now.getHours() % 12) + min / 60;
+          if (hEl) hEl.style.transform = `rotate(${hr * 30}deg)`;
+          if (mEl) mEl.style.transform = `rotate(${min * 6}deg)`;
+          if (sEl) sEl.style.transform = `rotate(${s * 6}deg)`;
+          if (tEl) tEl.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+          rafId = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
       function renderCenter() {
-        const styleObj = CLOCK_STYLES.find((c) => c.id === state.clockStyle) || CLOCK_STYLES[0];
-        stageEl.className = `stage ${styleObj.cls}`;
+        stopRaf();
         centerCard.style.backdropFilter = `blur(${state.glassBlur}px) saturate(185%) contrast(1.06)`;
         centerCard.style.webkitBackdropFilter = `blur(${state.glassBlur}px) saturate(185%) contrast(1.06)`;
-        centerCard.style.transform = `scale(${state.clockScale})`;
         greetingEl.textContent = computeGreeting();
+
+        if (state.view === "cinema") {
+          renderCinema();
+          return;
+        }
+
+        centerCard.classList.remove("is-cinema");
+        centerCard.style.transform = `scale(${state.clockScale})`;
 
         if (state.view === "timer") {
           const m = Math.floor(state.timerLeft / 60);
@@ -443,15 +678,20 @@
         }
 
         progressWrap.classList.remove("is-visible");
-        const now = new Date();
+        const styleObj = CLOCK_STYLES.find((c) => c.id === state.clockStyle) || CLOCK_STYLES[0];
+        stageEl.className = `stage ${styleObj.cls}`;
 
+        if (state.jacobModel) {
+          renderJacobCenter();
+          return;
+        }
+
+        const now = new Date();
         if (state.clockStyle.startsWith("analog")) {
           const sDeg = now.getSeconds() * 6;
           const mDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
           const hDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
-          const extraCls =
-            state.clockStyle === "analog-roman" ? "style-roman" :
-            state.clockStyle === "analog-ring" ? "style-minimal-ring" : "";
+          const extraCls = state.clockStyle === "analog-roman" ? "style-roman" : state.clockStyle === "analog-ring" ? "style-minimal-ring" : "";
           const marks = state.clockStyle === "analog-roman"
             ? '<span class="dial-mark m12">XII</span><span class="dial-mark m3">III</span><span class="dial-mark m6">VI</span><span class="dial-mark m9">IX</span>'
             : '<span class="dial-mark m12">12</span><span class="dial-mark m3">3</span><span class="dial-mark m6">6</span><span class="dial-mark m9">9</span>';
@@ -475,14 +715,8 @@
         clearInterval(timerInterval);
         if (state.timerRunning) {
           timerInterval = setInterval(() => {
-            if (state.timerLeft > 0) {
-              state.timerLeft -= 1;
-              renderCenter();
-            } else {
-              state.timerRunning = false;
-              clearInterval(timerInterval);
-              renderCenter();
-            }
+            if (state.timerLeft > 0) { state.timerLeft -= 1; renderCenter(); }
+            else { state.timerRunning = false; clearInterval(timerInterval); renderCenter(); }
           }, 1000);
         }
         renderCenter();
@@ -496,15 +730,8 @@
       }
 
       function toggleSound(soundId) {
-        if (audioNode) {
-          try { audioNode.stop(); } catch (e) {}
-          audioNode = null;
-        }
-        if (state.activeSound === soundId) {
-          state.activeSound = null;
-          renderTab();
-          return;
-        }
+        if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
+        if (state.activeSound === soundId) { state.activeSound = null; renderTab(); return; }
         const cfg = SOUNDS.find((s) => s.id === soundId) || SOUNDS[0];
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
@@ -516,19 +743,13 @@
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-
         const filter = audioCtx.createBiquadFilter();
         filter.type = cfg.type;
         filter.frequency.value = cfg.freq;
-
         const gain = audioCtx.createGain();
         gain.gain.value = 0.25;
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
         src.start();
-
         audioNode = src;
         state.activeSound = soundId;
         renderTab();
@@ -540,10 +761,18 @@
         if (state.tab === "clocks") {
           tabContent.innerHTML = `
             <div class="section-label">Clock Styles</div>
-            <div class="option-list">
+            <div class="option-list" style="margin-bottom:12px;">
               ${CLOCK_STYLES.map((c) => `
-                <button class="opt-btn ${state.view === "clock" && state.clockStyle === c.id ? "is-active" : ""}" data-pick-clock="${c.id}" type="button">
+                <button class="opt-btn ${state.view === "clock" && !state.jacobModel && state.clockStyle === c.id ? "is-active" : ""}" data-pick-clock="${c.id}" type="button">
                   <span>${c.name}</span><span>→</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="section-label">Jacob &amp; Co. Rotating Editions</div>
+            <div class="option-list">
+              ${JACOB_MODELS.map((m) => `
+                <button class="opt-btn ${state.view === "clock" && state.jacobModel === m.id ? "is-active" : ""}" data-pick-jacob="${m.id}" type="button">
+                  <span>${m.name}</span><span>${m.badge}</span>
                 </button>
               `).join("")}
             </div>
@@ -565,13 +794,9 @@
           `;
           document.getElementById("applyCustomTimer").addEventListener("click", () => {
             const val = Math.max(1, Math.min(240, Number(document.getElementById("customMinInput").value) || 25));
-            state.timerTotal = val * 60;
-            state.timerLeft = state.timerTotal;
-            state.timerRunning = false;
-            clearInterval(timerInterval);
-            state.view = "timer";
-            renderCenter();
-            renderTab();
+            state.timerTotal = val * 60; state.timerLeft = state.timerTotal; state.timerRunning = false;
+            clearInterval(timerInterval); state.view = "timer"; state.jacobModel = null;
+            renderCenter(); renderTab();
           });
         } else if (state.tab === "sounds") {
           tabContent.innerHTML = `
@@ -588,7 +813,7 @@
           tabContent.innerHTML = `
             <div class="section-label">2026 Bollywood Audio</div>
             <div class="note-box" style="margin-bottom:12px;">
-              Verified 2026 Bollywood tracks require a licensed streaming catalog, so built-in placeholder lists are omitted to avoid broken/fake tracks. Open external playlists or load your own local MP3/M4A file:
+              Verified 2026 Bollywood catalogs are not bundled directly; open external playlists or load your own audio file:
               <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;">
                 <a href="https://open.spotify.com/search/Bollywood%202026" target="_blank" rel="noopener">Spotify ↗</a>
                 <a href="https://music.youtube.com/search?q=Bollywood+2026" target="_blank" rel="noopener">YT Music ↗</a>
@@ -596,30 +821,17 @@
               </div>
             </div>
             <label class="opt-btn" style="cursor:pointer;">
-              <span>${state.localTrackName ? state.localTrackName : "Load Local Audio File"}</span>
-              <span>Browse</span>
+              <span>${state.localTrackName || "Load Local Audio File"}</span><span>Browse</span>
               <input id="localAudioInput" type="file" accept="audio/*" style="display:none;" />
             </label>
-            ${state.localTrackName ? `<button class="opt-btn" id="stopLocalAudio" type="button" style="margin-top:8px;"><span>Stop Local Audio</span><span>✕</span></button>` : ""}
           `;
           const inp = document.getElementById("localAudioInput");
           if (inp) {
             inp.addEventListener("change", (e) => {
-              const file = e.target.files && e.target.files[0];
-              if (!file) return;
-              localAudio.src = URL.createObjectURL(file);
-              localAudio.loop = true;
-              localAudio.play().catch(() => {});
-              state.localTrackName = file.name;
-              renderTab();
-            });
-          }
-          const stopBtn = document.getElementById("stopLocalAudio");
-          if (stopBtn) {
-            stopBtn.addEventListener("click", () => {
-              localAudio.pause();
-              state.localTrackName = null;
-              renderTab();
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              localAudio.src = URL.createObjectURL(f); localAudio.loop = true; localAudio.play().catch(() => {});
+              state.localTrackName = f.name; renderTab();
             });
           }
         } else {
@@ -650,28 +862,34 @@
       const drawerBackdrop = document.getElementById("drawerBackdrop");
       function openDrawer(tabName) {
         if (tabName) state.tab = tabName;
-        renderTab();
-        sideDrawer.classList.add("is-open");
-        drawerBackdrop.classList.add("is-open");
+        renderTab(); sideDrawer.classList.add("is-open"); drawerBackdrop.classList.add("is-open");
       }
       function closeDrawer() {
-        sideDrawer.classList.remove("is-open");
-        drawerBackdrop.classList.remove("is-open");
+        sideDrawer.classList.remove("is-open"); drawerBackdrop.classList.remove("is-open");
       }
 
       document.getElementById("openDrawerBtn").addEventListener("click", () => openDrawer());
       document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
       drawerBackdrop.addEventListener("click", closeDrawer);
+      document.getElementById("mainOpenMovieBtn").addEventListener("click", () => movieFileInput.click());
 
-      document.getElementById("quickTimerBtn").addEventListener("click", () => { state.view = "timer"; renderCenter(); });
+      movieFileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (state.movieUrl) URL.revokeObjectURL(state.movieUrl);
+        state.movieUrl = URL.createObjectURL(f);
+        state.movieName = f.name;
+        state.view = "cinema";
+        renderCenter();
+        movieFileInput.value = "";
+      });
+
+      document.getElementById("quickTimerBtn").addEventListener("click", () => { state.view = "timer"; state.jacobModel = null; renderCenter(); });
       document.getElementById("quickSoundBtn").addEventListener("click", () => openDrawer("sounds"));
       document.getElementById("stopFocusBtn").addEventListener("click", () => {
-        state.view = "clock";
-        state.timerRunning = false;
-        clearInterval(timerInterval);
+        state.view = "clock"; state.jacobModel = null; state.timerRunning = false; clearInterval(timerInterval);
         if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
-        state.activeSound = null;
-        localAudio.pause();
+        state.activeSound = null; localAudio.pause();
         renderCenter();
       });
 
@@ -679,17 +897,14 @@
         const tab = e.target.closest("[data-tab]");
         if (tab) { state.tab = tab.dataset.tab; renderTab(); return; }
         const clk = e.target.closest("[data-pick-clock]");
-        if (clk) { state.clockStyle = clk.dataset.pickClock; state.view = "clock"; renderCenter(); renderTab(); return; }
+        if (clk) { state.clockStyle = clk.dataset.pickClock; state.jacobModel = null; state.view = "clock"; renderCenter(); renderTab(); return; }
+        const jcb = e.target.closest("[data-pick-jacob]");
+        if (jcb) { state.jacobModel = jcb.dataset.pickJacob; state.view = "clock"; renderCenter(); renderTab(); return; }
         const pMin = e.target.closest("[data-preset-min]");
         if (pMin) {
-          state.timerTotal = Number(pMin.dataset.presetMin) * 60;
-          state.timerLeft = state.timerTotal;
-          state.timerRunning = false;
-          clearInterval(timerInterval);
-          state.view = "timer";
-          renderCenter();
-          renderTab();
-          return;
+          state.timerTotal = Number(pMin.dataset.presetMin) * 60; state.timerLeft = state.timerTotal;
+          state.timerRunning = false; clearInterval(timerInterval); state.view = "timer"; state.jacobModel = null;
+          renderCenter(); renderTab(); return;
         }
         const snd = e.target.closest("[data-pick-sound]");
         if (snd) { toggleSound(snd.dataset.pickSound); return; }
@@ -700,815 +915,10 @@
       applyWallpaper();
       renderCenter();
       renderTab();
-      setInterval(() => { if (state.view === "clock") renderCenter(); }, 1000);
+      setInterval(() => { if (state.view === "clock" && !state.jacobModel) renderCenter(); }, 1000);
     })();
   </script>
 </body>
 </html>
-<!-- === ADD-ON v2: Seconds Clock + SVG Previews + Rotating Jacob-Style Dial === -->
-<style>
-  .clock-opt-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    text-align: left;
-    font-size: 13px;
-  }
-  .clock-opt-row.is-active {
-    background: rgba(255, 255, 255, 0.26);
-    border-color: rgba(255, 255, 255, 0.7);
-    font-weight: 600;
-  }
-  .clock-thumb {
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
 
-  /* Jacob & Co. inspired rotating high-complication dial */
-  .jacob-stage {
-    position: relative;
-    width: min(300px, 74vw);
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(28, 36, 56, 0.92) 0%, rgba(9, 12, 20, 0.98) 72%, rgba(0, 0, 0, 1) 100%);
-    border: 2px solid rgba(255, 215, 130, 0.65);
-    box-shadow:
-      inset 0 0 36px rgba(0, 0, 0, 0.85),
-      0 0 40px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
-  }
-  .jacob-stars {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background-image:
-      radial-gradient(1.5px 1.5px at 20% 28%, rgba(255,255,255,0.85), transparent),
-      radial-gradient(1px 1px at 74% 22%, rgba(255,255,255,0.7), transparent),
-      radial-gradient(2px 2px at 64% 78%, rgba(255,224,150,0.8), transparent),
-      radial-gradient(1.2px 1.2px at 30% 72%, rgba(255,255,255,0.65), transparent);
-    animation: jacobSpinSlow 60s linear infinite;
-  }
-  .jacob-ring-outer {
-    position: absolute;
-    inset: 10%;
-    border-radius: 50%;
-    border: 1px dashed rgba(255, 214, 128, 0.55);
-    animation: jacobSpinCW 24s linear infinite;
-  }
-  .jacob-rotor {
-    position: absolute;
-    inset: 16%;
-    border-radius: 50%;
-    animation: jacobSpinCW 14s linear infinite;
-  }
-  .jacob-bridge {
-    position: absolute;
-    top: 50%;
-    left: 6%;
-    right: 6%;
-    height: 10px;
-    margin-top: -5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, rgba(245, 208, 122, 0.85), rgba(255,255,255,0.9), rgba(245, 208, 122, 0.85), transparent);
-  }
-  .jacob-globe {
-    position: absolute;
-    top: 8%;
-    left: 50%;
-    width: 44px;
-    height: 44px;
-    margin-left: -22px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 30%, #7dd3fc, #1d4ed8 62%, #0f172a 100%);
-    box-shadow: 0 0 18px rgba(125, 211, 252, 0.55);
-    animation: jacobSpinCCW 6s linear infinite;
-  }
-  .jacob-tourbillon {
-    position: absolute;
-    bottom: 8%;
-    left: 50%;
-    width: 46px;
-    height: 46px;
-    margin-left: -23px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 218, 138, 0.9);
-    background: repeating-conic-gradient(from 0deg, rgba(255,218,138,0.2) 0deg 30deg, transparent 30deg 60deg);
-    animation: jacobSpinCW 4s linear infinite;
-  }
-  .jacob-hand {
-    position: absolute;
-    bottom: 50%;
-    left: 50%;
-    transform-origin: 50% 100%;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  .jacob-hand.h { width: 5px; height: 74px; margin-left: -2.5px; background: #fff; }
-  .jacob-hand.m { width: 3.5px; height: 106px; margin-left: -1.75px; background: #fde68a; }
-  .jacob-hand.s { width: 2px; height: 122px; margin-left: -1px; background: #fb7185; }
-  .jacob-center {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 14px; height: 14px;
-    margin: -7px 0 0 -7px;
-    border-radius: 50%;
-    background: #fde68a;
-    box-shadow: 0 0 12px rgba(253, 230, 138, 0.9);
-  }
-  .jacob-subtime {
-    margin-top: 12px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    color: rgba(255, 245, 220, 0.9);
-  }
-
-  @keyframes jacobSpinCW { to { transform: rotate(360deg); } }
-  @keyframes jacobSpinCCW { to { transform: rotate(-360deg); } }
-  @keyframes jacobSpinSlow { to { transform: rotate(360deg); } }
-</style>
-
-<script>
-  (function () {
-    const centerCard = document.getElementById("centerCard");
-    const tabContent = document.getElementById("tabContent");
-    if (!centerCard || !tabContent) return;
-
-    const PREVIEWS = [
-      {
-        id: "seconds-digital",
-        label: "Digital + Seconds",
-        svg: `<svg width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="8" width="28" height="18" rx="5" fill="none" stroke="#fff" stroke-opacity=".7"/><text x="17" y="20" text-anchor="middle" fill="#fff" font-size="8" font-family="monospace">:42</text></svg>`
-      },
-      {
-        id: "jacob-rotating",
-        label: "Jacob-Style Rotating Dial",
-        svg: `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="#111827" stroke="#f5d07a" stroke-width="1.5"/><circle cx="17" cy="17" r="8" fill="none" stroke="#7dd3fc" stroke-dasharray="3 3"/><circle cx="17" cy="7" r="2.5" fill="#7dd3fc"/><line x1="17" y1="17" x2="24" y2="11" stroke="#fff" stroke-width="1.5"/><line x1="17" y1="17" x2="17" y2="6" stroke="#fb7185" stroke-width="1.2"/></svg>`
-      },
-      {
-        id: "analog-sec",
-        label: "Analog + Live Seconds",
-        svg: `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="#fff" stroke-opacity=".8"/><line x1="17" y1="17" x2="17" y2="8" stroke="#fff" stroke-width="2"/><line x1="17" y1="17" x2="25" y2="17" stroke="#fff" stroke-width="1.5"/><line x1="17" y1="17" x2="11" y2="24" stroke="#fb7185" stroke-width="1.2"/></svg>`
-      }
-    ];
-
-    let activeAddonMode = null; // "seconds-digital" | "jacob-rotating" | null
-    let rafId = null;
-
-    function stopAddonLoop() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-
-    function renderSecondsDigital() {
-      centerCard.innerHTML = `
-        <div class="time-main" id="liveSecDigital" style="font-variant-numeric:tabular-nums;">--:--:--</div>
-      `;
-      const el = document.getElementById("liveSecDigital");
-      const tick = () => {
-        if (activeAddonMode !== "seconds-digital") return;
-        const now = new Date();
-        let h = now.getHours();
-        const ampm = h >= 12 ? "PM" : "AM";
-        h = h % 12 || 12;
-        const m = String(now.getMinutes()).padStart(2, "0");
-        const s = String(now.getSeconds()).padStart(2, "0");
-        if (el) el.textContent = `${String(h).padStart(2, "0")}:${m}:${s} ${ampm}`;
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-    }
-
-    function renderJacobRotating() {
-      centerCard.innerHTML = `
-        <div class="jacob-stage">
-          <div class="jacob-stars"></div>
-          <div class="jacob-ring-outer"></div>
-          <div class="jacob-rotor">
-            <div class="jacob-bridge"></div>
-            <div class="jacob-globe"></div>
-            <div class="jacob-tourbillon"></div>
-          </div>
-          <div class="jacob-hand h" id="jHandH"></div>
-          <div class="jacob-hand m" id="jHandM"></div>
-          <div class="jacob-hand s" id="jHandS"></div>
-          <div class="jacob-center"></div>
-        </div>
-        <div class="jacob-subtime" id="jSubTime">--:--:--</div>
-      `;
-      const hEl = document.getElementById("jHandH");
-      const mEl = document.getElementById("jHandM");
-      const sEl = document.getElementById("jHandS");
-      const tEl = document.getElementById("jSubTime");
-
-      const tick = () => {
-        if (activeAddonMode !== "jacob-rotating") return;
-        const now = new Date();
-        const ms = now.getMilliseconds();
-        const sec = now.getSeconds() + ms / 1000;
-        const min = now.getMinutes() + sec / 60;
-        const hr = (now.getHours() % 12) + min / 60;
-
-        if (hEl) hEl.style.transform = `rotate(${hr * 30}deg)`;
-        if (mEl) mEl.style.transform = `rotate(${min * 6}deg)`;
-        if (sEl) sEl.style.transform = `rotate(${sec * 6}deg)`;
-        if (tEl) {
-          tEl.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-        }
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-    }
-
-    function activateAddonMode(mode) {
-      stopAddonLoop();
-      activeAddonMode = mode;
-      if (mode === "seconds-digital") renderSecondsDigital();
-      else if (mode === "jacob-rotating") renderJacobRotating();
-    }
-
-    function injectClockPreviews() {
-      const activeTab = document.querySelector(".tab-btn.is-active")?.dataset.tab;
-      if (activeTab !== "clocks" || tabContent.querySelector("#clockPreviewBox")) return;
-
-      const wrap = document.createElement("div");
-      wrap.id = "clockPreviewBox";
-      wrap.style.marginTop = "14px";
-      wrap.style.paddingTop = "12px";
-      wrap.style.borderTop = "1px solid rgba(255,255,255,0.2)";
-      wrap.innerHTML = `
-        <div class="section-label">Seconds &amp; Rotating Complication</div>
-        <div class="option-list">
-          ${PREVIEWS.map((p) => `
-            <button class="clock-opt-row ${activeAddonMode === p.id ? "is-active" : ""}" data-addon-clock="${p.id}" type="button">
-              <span class="clock-thumb">${p.svg}</span>
-              <span style="flex:1;">${p.label}</span>
-              <span>→</span>
-            </button>
-          `).join("")}
-        </div>
-      `;
-      tabContent.appendChild(wrap);
-    }
-
-    document.addEventListener("click", (e) => {
-      const addonBtn = e.target.closest("[data-addon-clock]");
-      if (addonBtn) {
-        const mode = addonBtn.dataset.addonClock;
-        if (mode === "analog-sec") {
-          stopAddonLoop();
-          activeAddonMode = null;
-          const baseBtn = document.querySelector('[data-pick-clock="analog-sec"]');
-          if (baseBtn) baseBtn.click();
-        } else {
-          activateAddonMode(mode);
-        }
-        document.querySelectorAll(".clock-opt-row").forEach((el) => {
-          el.classList.toggle("is-active", el.dataset.addonClock === activeAddonMode);
-        });
-        return;
-      }
-
-      if (e.target.closest("[data-pick-clock]") || e.target.closest("[data-preset-min]") || e.target.closest("#quickTimerBtn")) {
-        stopAddonLoop();
-        activeAddonMode = null;
-      }
-
-      if (e.target.closest(".tab-btn") || e.target.closest("#openDrawerBtn")) {
-        setTimeout(injectClockPreviews, 35);
-      }
-    });
-
-    // Save/restore basic preferences cleanly
-    const savedStyle = localStorage.getItem("qd_addon_clock");
-    if (savedStyle === "seconds-digital" || savedStyle === "jacob-rotating") {
-      activateAddonMode(savedStyle);
-    }
-    window.addEventListener("beforeunload", () => {
-      if (activeAddonMode) localStorage.setItem("qd_addon_clock", activeAddonMode);
-      else localStorage.removeItem("qd_addon_clock");
-    });
-  })();
-</script>
-<!-- === END ADD-ON v2 === -->
-<!-- === ADD-ON v3: Fix Selection + 4 Rotating Jacob-Style Dials === -->
-<style>
-  .jc-section {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-  }
-  .jc-list {
-    display: grid;
-    gap: 8px;
-  }
-  .jc-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 11px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
-    font-size: 12.5px;
-    text-align: left;
-    cursor: pointer;
-    position: relative;
-    z-index: 5;
-  }
-  .jc-btn.is-active {
-    background: rgba(255, 255, 255, 0.28);
-    border-color: rgba(255, 255, 255, 0.72);
-    font-weight: 600;
-  }
-  .jc-thumb {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    overflow: hidden;
-  }
-
-  /* Shared Rotating Dial Stage */
-  .jc-dial {
-    position: relative;
-    width: min(310px, 76vw);
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
-    border-radius: 50%;
-    overflow: hidden;
-    box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.78), 0 18px 44px rgba(0, 0, 0, 0.5);
-  }
-  .jc-dial.theme-blue {
-    background: radial-gradient(circle at 50% 50%, #1d4ed8 0%, #1e3a8a 62%, #091336 100%);
-    border: 3px solid rgba(191, 219, 254, 0.78);
-  }
-  .jc-dial.theme-bugatti {
-    border-radius: 38px;
-    width: min(290px, 72vw);
-    aspect-ratio: 4 / 5;
-    background: linear-gradient(155deg, #d99b66 0%, #8a532b 45%, #1c1917 100%);
-    border: 3px solid rgba(253, 186, 116, 0.85);
-  }
-  .jc-dial.theme-opal {
-    background:
-      radial-gradient(circle at 28% 25%, rgba(56, 189, 248, 0.7), transparent 45%),
-      radial-gradient(circle at 75% 70%, rgba(52, 211, 153, 0.65), transparent 50%),
-      radial-gradient(circle at 50% 50%, #1e1b4b 0%, #090d16 100%);
-    border: 3px solid rgba(251, 191, 36, 0.82);
-  }
-
-  .jc-spin-cw { animation: jcCW 18s linear infinite; }
-  .jc-spin-ccw { animation: jcCCW 12s linear infinite; }
-  .jc-fast-cw { animation: jcCW 5s linear infinite; }
-
-  .jc-gear-ring {
-    position: absolute;
-    inset: 12%;
-    border-radius: 50%;
-    border: 2px dashed rgba(255, 255, 255, 0.52);
-  }
-  .jc-subdial {
-    position: absolute;
-    width: 34%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.7);
-    background: rgba(10, 20, 50, 0.78);
-    display: grid;
-    place-items: center;
-    font-size: 10px;
-    font-weight: 600;
-  }
-  .jc-subdial.top-left { top: 14%; left: 12%; }
-  .jc-subdial.bot-right { bottom: 14%; right: 12%; }
-  .jc-tourbillon-cage {
-    position: absolute;
-    top: 16%;
-    right: 12%;
-    width: 30%;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    border: 2px solid rgba(226, 232, 240, 0.9);
-    background: repeating-conic-gradient(rgba(255,255,255,0.22) 0 22deg, transparent 22deg 45deg);
-  }
-
-  /* Bugatti V16 moving pistons */
-  .v16-bay {
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    bottom: 11%;
-    height: 36%;
-    border-radius: 18px;
-    background: rgba(9, 12, 11, 0.85);
-    border: 1.5px solid rgba(74, 222, 128, 0.55);
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
-    padding: 10px 8px;
-    align-items: end;
-  }
-  .v16-piston {
-    height: 45%;
-    border-radius: 5px;
-    background: linear-gradient(180deg, #4ade80, #15803d);
-    animation: v16Pump 0.9s ease-in-out infinite alternate;
-  }
-  .v16-piston:nth-child(even) { animation-delay: 0.25s; }
-  .v16-piston:nth-child(3n) { animation-delay: 0.5s; }
-
-  /* Astronomia orbital arm */
-  .astronomia-arm {
-    position: absolute;
-    inset: 14%;
-    border-radius: 50%;
-  }
-  .astronomia-bar {
-    position: absolute;
-    top: 50%;
-    left: 4%;
-    right: 4%;
-    height: 12px;
-    margin-top: -6px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #ef4444, #fde68a, #f59e0b);
-  }
-  .astronomia-globe {
-    position: absolute;
-    top: 6%;
-    left: 50%;
-    width: 48px;
-    height: 48px;
-    margin-left: -24px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #e0f2fe, #0284c7 65%, #0f172a);
-    box-shadow: 0 0 18px rgba(125, 211, 252, 0.75);
-  }
-
-  .jc-hand {
-    position: absolute;
-    bottom: 50%;
-    left: 50%;
-    transform-origin: 50% 100%;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  .jc-hand.h { width: 5px; height: 74px; margin-left: -2.5px; background: #fff; }
-  .jc-hand.m { width: 3.5px; height: 104px; margin-left: -1.75px; background: #fde68a; }
-  .jc-hand.s { width: 2px; height: 120px; margin-left: -1px; background: #fb7185; }
-  .jc-pin {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 14px;
-    height: 14px;
-    margin: -7px 0 0 -7px;
-    border-radius: 50%;
-    background: #fde68a;
-  }
-  .jc-readout {
-    margin-top: 12px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    letter-spacing: 0.14em;
-  }
-
-  @keyframes jcCW { to { transform: rotate(360deg); } }
-  @keyframes jcCCW { to { transform: rotate(-360deg); } }
-  @keyframes v16Pump { from { height: 26%; } to { height: 94%; } }
-</style>
-
-<script>
-  (function () {
-    const MODELS = [
-      { id: "jc-blue", name: "Jacob Blue Tourbillon", badge: "Gear + Cage", theme: "theme-blue" },
-      { id: "jc-bugatti", name: "Bugatti V16 Engine", badge: "16 Pistons", theme: "theme-bugatti" },
-      { id: "jc-astronomia", name: "Astronomia 4-Axis", badge: "Orbit + Globe", theme: "theme-opal" },
-      { id: "jc-opal-wrist", name: "Opal Sapphire Wrist", badge: "Dual Rotor", theme: "theme-opal" }
-    ];
-
-    const centerCard = document.getElementById("centerCard");
-    const tabContent = document.getElementById("tabContent");
-    if (!centerCard || !tabContent) return;
-
-    let currentModel = null;
-    let rafId = null;
-
-    function stopLoop() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-
-    function renderModel(modelId) {
-      const m = MODELS.find((x) => x.id === modelId);
-      if (!m) return;
-      stopLoop();
-      currentModel = m.id;
-      localStorage.setItem("jc_active_model", m.id);
-
-      const pistons = Array.from({ length: 16 }, () => `<div class="v16-piston"></div>`).join("");
-
-      centerCard.innerHTML = `
-        <div class="jc-dial ${m.theme}">
-          <div class="jc-gear-ring jc-spin-cw"></div>
-          ${m.id === "jc-blue" ? `
-            <div class="jc-subdial top-left jc-spin-ccw">12·6·3</div>
-            <div class="jc-tourbillon-cage jc-fast-cw"></div>
-            <div class="jc-subdial bot-right jc-spin-cw">60s</div>
-          ` : ""}
-          ${m.id === "jc-bugatti" ? `
-            <div class="jc-subdial top-left jc-spin-cw">RPM</div>
-            <div class="jc-subdial top-right jc-spin-ccw" style="right:12%;left:auto;">PWR</div>
-            <div class="v16-bay">${pistons}</div>
-          ` : ""}
-          ${m.id === "jc-astronomia" || m.id === "jc-opal-wrist" ? `
-            <div class="astronomia-arm jc-spin-cw">
-              <div class="astronomia-bar"></div>
-              <div class="astronomia-globe jc-spin-ccw"></div>
-            </div>
-            <div class="jc-tourbillon-cage jc-fast-cw"></div>
-          ` : ""}
-          <div class="jc-hand h" id="jcH"></div>
-          <div class="jc-hand m" id="jcM"></div>
-          <div class="jc-hand s" id="jcS"></div>
-          <div class="jc-pin"></div>
-        </div>
-        <div class="jc-readout" id="jcTime">${m.name.toUpperCase()} · --:--:--</div>
-      `;
-
-      const hEl = document.getElementById("jcH");
-      const mEl = document.getElementById("jcM");
-      const sEl = document.getElementById("jcS");
-      const tEl = document.getElementById("jcTime");
-
-      const tick = () => {
-        if (currentModel !== m.id) return;
-        const now = new Date();
-        const s = now.getSeconds() + now.getMilliseconds() / 1000;
-        const min = now.getMinutes() + s / 60;
-        const hr = (now.getHours() % 12) + min / 60;
-        if (hEl) hEl.style.transform = `rotate(${hr * 30}deg)`;
-        if (mEl) mEl.style.transform = `rotate(${min * 6}deg)`;
-        if (sEl) sEl.style.transform = `rotate(${s * 6}deg)`;
-        if (tEl) {
-          tEl.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-        }
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-      paintActiveButtons();
-    }
-
-    function paintActiveButtons() {
-      document.querySelectorAll("[data-jc-model]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.jcModel === currentModel);
-      });
-    }
-
-    function mountSection() {
-      const activeTab = document.querySelector(".tab-btn.is-active")?.dataset.tab;
-      if (activeTab !== "clocks" || tabContent.querySelector("#jcSection")) return;
-
-      const sec = document.createElement("div");
-      sec.id = "jcSection";
-      sec.className = "jc-section";
-      sec.innerHTML = `
-        <div class="section-label">Jacob &amp; Co. Rotating Editions</div>
-        <div class="jc-list">
-          ${MODELS.map((m) => `
-            <button class="jc-btn ${currentModel === m.id ? "is-active" : ""}" data-jc-model="${m.id}" type="button">
-              <span class="jc-thumb" style="background:${m.id === "jc-blue" ? "#1e3a8a" : m.id === "jc-bugatti" ? "#7c2d12" : "#0f172a"};">
-                <svg width="26" height="26" viewBox="0 0 26 26">
-                  <circle cx="13" cy="13" r="10" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="4 2"/>
-                  <circle cx="13" cy="13" r="3" fill="#7dd3fc"/>
-                </svg>
-              </span>
-              <span style="flex:1;">${m.name}</span>
-              <span style="font-size:10px;opacity:.8;">${m.badge}</span>
-            </button>
-          `).join("")}
-        </div>
-      `;
-      tabContent.appendChild(sec);
-    }
-
-    // Capture phase ensures click fires reliably even if outer handlers re-render
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-jc-model]");
-      if (btn) {
-        e.stopPropagation();
-        renderModel(btn.dataset.jcModel);
-        return;
-      }
-
-      if (e.target.closest("[data-pick-clock], [data-addon-clock], [data-preset-min], #quickTimerBtn, #stopFocusBtn")) {
-        stopLoop();
-        currentModel = null;
-        localStorage.removeItem("jc_active_model");
-        paintActiveButtons();
-      }
-
-      if (e.target.closest(".tab-btn, #openDrawerBtn, #quickSoundBtn")) {
-        setTimeout(mountSection, 50);
-      }
-    }, true);
-
-    const saved = localStorage.getItem("jc_active_model");
-    if (saved && MODELS.some((m) => m.id === saved)) {
-      renderModel(saved);
-    }
-    setTimeout(mountSection, 120);
-  })();
-</script>
-<!-- === END ADD-ON v3 === -->
-<!-- === ADD-ON v4: Side Drawer Local Movie / Video Player === -->
-<style>
-  .vid-section {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    display: grid;
-    gap: 8px;
-  }
-  .vid-pick-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .vid-pick-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-  }
-  .vid-meta {
-    font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.8);
-    word-break: break-all;
-  }
-  .vid-center-wrap {
-    width: min(860px, 92vw);
-    display: grid;
-    gap: 10px;
-  }
-  .vid-player {
-    width: 100%;
-    max-height: 66vh;
-    border-radius: 22px;
-    background: #000;
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-  .vid-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-  }
-  .vid-bar-btns {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-</style>
-
-<script>
-  (function () {
-    const centerCard = document.getElementById("centerCard");
-    const sideDrawer = document.getElementById("sideDrawer");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const tabContent = document.getElementById("tabContent");
-    if (!centerCard || !sideDrawer || !tabContent) return;
-
-    const fileInput = document.createElement("input");
-    fileInput.type = "file";
-    fileInput.accept = "video/*,.mkv,.mp4,.webm,.mov";
-    fileInput.style.display = "none";
-    document.body.appendChild(fileInput);
-
-    let currentUrl = null;
-    let currentName = null;
-    let videoActive = false;
-
-    function closeDrawer() {
-      sideDrawer.classList.remove("is-open");
-      if (drawerBackdrop) drawerBackdrop.classList.remove("is-open");
-    }
-
-    function exitVideoMode() {
-      videoActive = false;
-      const vid = centerCard.querySelector("video");
-      if (vid) vid.pause();
-      const backBtn = document.querySelector('[data-pick-clock="default"]') || document.querySelector("[data-pick-clock]");
-      if (backBtn) backBtn.click();
-    }
-
-    function playVideoFile(file) {
-      if (!file) return;
-      if (currentUrl) URL.revokeObjectURL(currentUrl);
-      currentUrl = URL.createObjectURL(file);
-      currentName = file.name;
-      videoActive = true;
-
-      centerCard.innerHTML = `
-        <div class="vid-center-wrap">
-          <video class="vid-player" id="qdLocalVideo" src="${currentUrl}" controls autoplay playsinline></video>
-          <div class="vid-bar liquid">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw;">${currentName}</span>
-            <div class="vid-bar-btns">
-              <button class="pill-btn liquid" id="qdChangeVideo" type="button">Change</button>
-              <button class="pill-btn liquid" id="qdFitScreen" type="button">Fullscreen</button>
-              <button class="pill-btn liquid" id="qdExitVideo" type="button">Clock</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const vid = document.getElementById("qdLocalVideo");
-      document.getElementById("qdChangeVideo").addEventListener("click", () => fileInput.click());
-      document.getElementById("qdFitScreen").addEventListener("click", () => {
-        if (vid && vid.requestFullscreen) vid.requestFullscreen().catch(() => {});
-      });
-      document.getElementById("qdExitVideo").addEventListener("click", exitVideoMode);
-
-      mountVideoSection();
-      closeDrawer();
-    }
-
-    fileInput.addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) playVideoFile(f);
-      fileInput.value = "";
-    });
-
-    function mountVideoSection() {
-      if (tabContent.querySelector("#qdVideoSection")) {
-        const meta = tabContent.querySelector("#qdVideoMeta");
-        if (meta) meta.textContent = currentName ? `Loaded: ${currentName}` : "Pick any movie or video from your device.";
-        return;
-      }
-      const sec = document.createElement("div");
-      sec.id = "qdVideoSection";
-      sec.className = "vid-section";
-      sec.innerHTML = `
-        <div class="section-label">Movie &amp; Video Files</div>
-        <button class="vid-pick-btn" id="qdOpenFilesBtn" type="button">
-          <span>🎬 Select Movie / Video</span>
-          <span>Browse →</span>
-        </button>
-        <div class="vid-meta" id="qdVideoMeta">${currentName ? `Loaded: ${currentName}` : "Pick any movie or video from your device."}</div>
-        ${videoActive ? `<button class="vid-pick-btn" id="qdBackToClockBtn" type="button"><span>Back to Clock</span><span>✕</span></button>` : ""}
-      `;
-      tabContent.appendChild(sec);
-
-      sec.querySelector("#qdOpenFilesBtn").addEventListener("click", () => fileInput.click());
-      const backBtn = sec.querySelector("#qdBackToClockBtn");
-      if (backBtn) backBtn.addEventListener("click", () => { exitVideoMode(); closeDrawer(); });
-    }
-
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("[data-pick-clock], [data-addon-clock], [data-jc-model], [data-preset-min], #quickTimerBtn, #stopFocusBtn")) {
-        videoActive = false;
-        const vid = centerCard.querySelector("video");
-        if (vid) vid.pause();
-      }
-      if (e.target.closest(".tab-btn, #openDrawerBtn, #quickSoundBtn")) {
-        setTimeout(mountVideoSection, 60);
-      }
-    }, true);
-
-    setTimeout(mountVideoSection, 140);
-  })();
-</script>
-<!-- === END ADD-ON v4 === -->
+इसे GitHub में index.html की जगह पूरा पेस्ट करके Ctrl + Shift + R से रिफ्रेश करें — ऊपर बाएँ Open Movie बटन अलग से मिलेगा और वीडियो खुलते ही नीचे Netflix/VLC स्टाइल Liquid Glass HUD आ जाएगा।
